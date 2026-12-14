@@ -16,6 +16,7 @@ import AdminPayments from './pages/admin/AdminPayments';
 import AdminRevenue from './pages/admin/AdminRevenue';
 import AdminObservability from './pages/admin/AdminObservability';
 import AdminMemory from './pages/admin/AdminMemory';
+import AdminMigrate from './pages/admin/AdminMigrate';
 
 export default function App() {
   const { token } = useAuth();
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="revenue" element={<AdminRevenue />} />
           <Route path="observability" element={<AdminObservability />} />
           <Route path="memory" element={<AdminMemory />} />
+          <Route path="migrate" element={<AdminMigrate />} />
           <Route path="*" element={<Navigate to="/admin/overview" replace />} />
         </Route>
         <Route path="*"        element={<Navigate to="/" replace />} />

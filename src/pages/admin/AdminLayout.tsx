@@ -65,6 +65,7 @@ const navSections: {
         icon: <TrendingUp size={16} />,
       },
       { to: '/admin/memory', label: 'Team memory', desc: 'Policies', icon: <Sparkles size={16} /> },
+      { to: '/admin/migrate', label: 'Move server', desc: 'Copy accounts to AWS', icon: <RefreshCw size={16} /> },
     ],
   },
 ];
