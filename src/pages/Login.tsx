@@ -1,252 +1,90 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Mail, ShieldCheck, Sparkles } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import api from '../hooks/useApi';
+import '../panel.css';
 
-function isGmail(email: string) {
-  return /^[^\s@]+@gmail\.com$/i.test(email.trim());
-}
+const isGmail = (e: string) => /^[^\s@]+@gmail\.com$/i.test(e.trim());
 
 export default function Login() {
-  const [mode, setMode] = useState<'signup' | 'signin'>('signup');
+  const [mode, setMode] = useState<'signup' | 'signin'>('signin');
   const [step, setStep] = useState<'email' | 'otp'>('email');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
-  const [sentTo, setSentTo] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const resetErrors = () => setError('');
-
   const requestOtp = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) return setError('Please enter your Gmail address.');
-    if (!isGmail(normalizedEmail)) return setError('Only @gmail.com email addresses are supported.');
-    if (mode === 'signup' && !name.trim()) return setError('Please enter your full name.');
-
-    setLoading(true);
-    setError('');
-
+    const e = email.trim().toLowerCase();
+    if (!isGmail(e)) return setError('Enter a Gmail address, like you@gmail.com.');
+    if (mode === 'signup' && !name.trim()) return setError('Enter your name.');
+    setLoading(true); setError('');
     try {
-      await api.post('/auth/request-otp', {
-        email: normalizedEmail,
-        name: mode === 'signup' ? name.trim() : '',
-      });
-      setSentTo(normalizedEmail);
+      await api.post('/auth/request-otp', { email: e, name: mode === 'signup' ? name.trim() : '' });
       setStep('otp');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Could not send the verification code.');
-    } finally {
-      setLoading(false);
-    }
+      setError(err.response?.data?.error || 'Could not send the code. Try again in a minute.');
+    } finally { setLoading(false); }
   };
 
   const verifyOtp = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) return setError('Please enter your Gmail address.');
-    if (!otp.trim()) return setError('Please enter the 6-digit code.');
-
-    setLoading(true);
-    setError('');
-
+    if (otp.trim().length !== 6) return setError('Enter the 6-digit code from your email.');
+    setLoading(true); setError('');
     try {
-      const res = await api.post('/auth/verify-otp', {
-        email: normalizedEmail,
-        otp: otp.trim(),
-        name: mode === 'signup' ? name.trim() : '',
-      });
-
+      const res = await api.post('/auth/verify-otp', { email: email.trim().toLowerCase(), otp: otp.trim(), name: mode === 'signup' ? name.trim() : '' });
       localStorage.setItem('devmind_apikey', res.data.apiKey);
       login(res.data.token);
-      setTransitioning(true);
-      window.setTimeout(() => navigate('/'), 180);
+      navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'The verification code was not accepted.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const submit = () => {
-    if (step === 'email') {
-      void requestOtp();
-      return;
-    }
-    void verifyOtp();
+      setError(err.response?.data?.error || 'That code was not accepted.');
+    } finally { setLoading(false); }
   };
 
   return (
-    <div className="auth-layout">
-      {transitioning ? (
-        <div className="auth-loader" role="status" aria-live="polite">
-          <div className="auth-loader-card">
-            <img className="brand-image" src="/logo.png" alt="DevMind AI logo" />
-            <div className="spinner" />
-            <strong>Opening your dashboard</strong>
-            <p>Verifying your workspace and loading your API key...</p>
-          </div>
-        </div>
-      ) : null}
-      <section className="auth-showcase">
-        <div className="auth-showcase-inner">
-          <a className="brand brand-auth" href="/">
-            <img className="brand-image" src="/logo.png" alt="DevMind AI logo" />
-            <div className="brand-copy">
-              <h1>DevMind AI</h1>
-              <p>Founded by Aakash Singh</p>
-            </div>
-          </a>
-
-          <span className="eyebrow" style={{ marginTop: 24 }}>
-            <Sparkles size={14} />
-            Secure sign in
-          </span>
-
-          <h1>
-            A cleaner way to
-            <br />
-            <span className="highlight-text">access your workspace.</span>
-          </h1>
-          <p>
-            Sign in with a Gmail-only OTP, unlock your dashboard, and connect the VS Code extension
-            from one verified account.
-          </p>
-
-          <ul className="auth-feature-list">
-            <li>
-              <Check size={18} />
-              <span>Use a Gmail inbox for secure account access</span>
-            </li>
-            <li>
-              <Check size={18} />
-              <span>Receive a one-time code by email and verify instantly</span>
-            </li>
-            <li>
-              <Check size={18} />
-              <span>One account unlocks the dashboard and the VS Code extension</span>
-            </li>
-            <li>
-              <Check size={18} />
-              <span>Your API key stays inside the dashboard and extension settings</span>
-            </li>
-          </ul>
-        </div>
+    <div className="au">
+      <section className="au-form">
+        <Link to="/" className="up-brand"><span className="lg">dm</span>DevMind</Link>
+        <form className="au-box" onSubmit={(e) => { e.preventDefault(); void (step === 'email' ? requestOtp() : verifyOtp()); }}>
+          {step === 'email' ? (
+            <>
+              <h1>{mode === 'signin' ? 'Sign in to DevMind' : 'Create your account'}</h1>
+              <p>{mode === 'signin' ? 'We’ll email you a 6-digit code.' : 'Free plan included. No card needed.'}</p>
+              <div className="au-tabs" role="tablist">
+                <button type="button" className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); setError(''); }}>Sign in</button>
+                <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => { setMode('signup'); setError(''); }}>Create account</button>
+              </div>
+              {mode === 'signup' && <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label="Your name" />}
+              <input type="email" placeholder="you@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-label="Gmail address" autoFocus />
+              <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Sending code…' : 'Email me a code'}</button>
+            </>
+          ) : (
+            <>
+              <h1>Check your inbox</h1>
+              <p>Enter the code we sent to <b>{email.trim().toLowerCase()}</b>. It expires in 10 minutes.</p>
+              <input className="au-otp" inputMode="numeric" maxLength={6} placeholder="••••••" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} autoFocus aria-label="6-digit code" />
+              <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Checking…' : 'Continue'}</button>
+              <div className="au-small">Wrong email? <button type="button" onClick={() => { setStep('email'); setOtp(''); setError(''); }}>Go back</button> · Didn’t get it? <button type="button" onClick={() => void requestOtp()}>Send again</button></div>
+            </>
+          )}
+          {error && <div className="up-note err">{error}</div>}
+          <div className="au-small">Only Gmail addresses are supported for now.</div>
+        </form>
       </section>
 
-      <section className="auth-panel">
-        <div className="auth-card">
-          <div>
-            <h2>{step === 'email' ? 'Sign in or sign up' : 'Verify your code'}</h2>
-            <p className="muted" style={{ marginTop: 6, fontSize: 14 }}>
-              {step === 'email'
-                ? 'Use your Gmail address to get a secure one-time code.'
-                : `We sent a 6-digit code to ${sentTo || email}. Enter it below to continue.`}
-            </p>
-          </div>
-
-          <div className="pill-switch">
-            <button
-              className={mode === 'signup' ? 'active' : ''}
-              onClick={() => {
-                setMode('signup');
-                setStep('email');
-                setOtp('');
-                resetErrors();
-              }}
-            >
-              Sign up
-            </button>
-            <button
-              className={mode === 'signin' ? 'active' : ''}
-              onClick={() => {
-                setMode('signin');
-                setStep('email');
-                setOtp('');
-                resetErrors();
-              }}
-            >
-              Sign in
-            </button>
-          </div>
-
-          {error ? <div className="error-text">{error}</div> : null}
-
-          <div className="input-grid">
-            {mode === 'signup' && step === 'email' ? (
-              <div className="field">
-                <label htmlFor="name">Full name</label>
-                <input
-                  id="name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Ada Lovelace"
-                />
-              </div>
-            ) : null}
-
-            <div className="field">
-              <label htmlFor="email">Gmail address</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                onKeyDown={(event) => event.key === 'Enter' && submit()}
-                placeholder="you@gmail.com"
-              />
-              <span className="muted" style={{ fontSize: 12 }}>
-                Gmail accounts only. We use OTP instead of passwords.
-              </span>
-            </div>
-
-            {step === 'otp' ? (
-              <div className="field">
-                <label htmlFor="otp">6-digit verification code</label>
-                <input
-                  id="otp"
-                  inputMode="numeric"
-                  value={otp}
-                  onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                  onKeyDown={(event) => event.key === 'Enter' && submit()}
-                  placeholder="123456"
-                />
-              </div>
-            ) : null}
-          </div>
-
-          <button className="primary-button btn-lg" onClick={submit} disabled={loading} style={{ width: '100%' }}>
-            {loading
-              ? 'Working...'
-              : step === 'email'
-                ? 'Send verification code'
-                : 'Verify code and continue'}
-            <ArrowRight size={17} />
-          </button>
-
-          {step === 'otp' ? (
-            <button
-              className="secondary-button"
-              onClick={() => {
-                setStep('email');
-                setOtp('');
-                resetErrors();
-              }}
-            >
-              Back
-            </button>
-          ) : null}
-
-          <div style={{ textAlign: 'center', fontSize: 12.5, color: 'var(--dim)', display: 'grid', gap: 6 }}>
-            <span><ShieldCheck size={14} style={{ verticalAlign: 'text-bottom' }} /> OTP expires in 10 minutes.</span>
-            <span>After verification, your dashboard and API key are ready to use.</span>
-          </div>
+      <aside className="au-art" aria-hidden>
+        <h2>Describe the change. Review the diff. Ship.</h2>
+        <div className="au-mini">
+          <div className="q">Add pagination to the orders API and update the tests</div>
+          <div className="s"><i />Search "orders"<em>4 files</em></div>
+          <div className="s"><i />Edit src/routes/orders.ts<em>+18 −3</em></div>
+          <div className="s"><i />Edit test/orders.test.ts<em>+24</em></div>
+          <div className="s"><i />Run npm test<em>exit 0</em></div>
+          <div className="r"><span>2 files <b style={{ color: 'var(--add)' }}>+42</b> <b style={{ color: 'var(--del)' }}>−3</b></span><span>Keep all</span></div>
         </div>
-      </section>
+      </aside>
     </div>
   );
 }

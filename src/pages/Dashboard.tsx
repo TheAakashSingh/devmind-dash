@@ -1,299 +1,143 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  Calendar,
-  Clock,
-  KeyRound,
-  Mail,
-  Rocket,
-  ShieldCheck,
-  Zap,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../hooks/useApi';
 
-const PLAN_LIMITS: Record<string, number> = { free: 20, solo: 100, pro: 500, team: 2000 };
+const LIMITS: Record<string, number> = { free: 20, solo: 100, pro: 500, team: 2000 };
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=DevmindAi.devmind-ai';
+
+type Activity = { recent: Array<{ id: number; action: string; model: string | null; status: string; request_ms: number; created_at: string }>; byAction: Array<{ action: string; cnt: number }> };
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+function ago(iso: string) {
+  const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.round(s / 60)}m ago`;
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
+const ACTION_LABEL: Record<string, string> = { agent: 'Agent request', chat: 'Chat', complete: 'Autocomplete', retrieve: 'Context search', explain: 'Explain', fix: 'Fix', refactor: 'Refactor', generate: 'Generate', 'generate-tests': 'Tests', scaffold: 'Scaffold' };
 
 export default function Dashboard() {
-  const [info, setInfo] = useState<any>(null);
-  const [user, setUser] = useState<any>(null);
-  const [activity, setActivity] = useState<{ recent: any[]; byAction: any[] } | null>(null);
+  const [me, setMe] = useState<any>(null);
+  const [quota, setQuota] = useState<{ used: number; remaining: number; plan: string } | null>(null);
+  const [act, setAct] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([api.get('/auth/validate'), api.get('/auth/me'), api.get('/auth/activity')])
-      .then(([validateRes, userRes, actRes]) => {
-        setInfo(validateRes.data);
-        setUser(userRes.data);
-        setActivity(actRes.data || null);
-      })
-      .finally(() => setLoading(false));
+    Promise.all([
+      api.get('/auth/me').then((r) => setMe(r.data)),
+      api.get('/auth/validate').then((r) => setQuota(r.data)),
+      api.get('/auth/activity').then((r) => setAct(r.data)).catch(() => setAct({ recent: [], byAction: [] })),
+    ]).finally(() => setLoading(false));
   }, []);
 
-  const limit = PLAN_LIMITS[info?.plan] || PLAN_LIMITS.free;
-  const used = info?.used || 0;
-  const remaining = info?.remaining || 0;
-  const usagePercent = Math.min(100, Math.round((used / Math.max(limit, 1)) * 100));
+  if (loading) return <div className="up-empty">Loading your workspace…</div>;
 
-  const setupSteps = useMemo(
-    () => [
-      'Install DevMind from Open VSX (Cursor, Windsurf) or the VS Code Marketplace.',
-      'Copy your API key from Extension setup.',
-      'Run "DevMind: Set API Key" from the command palette and paste it.',
-      'Open the DevMind sidebar in Agent mode and describe what to build or fix.',
-    ],
-    [],
-  );
-
-  if (loading) {
-    return <div className="loading-panel">Loading your workspace…</div>;
-  }
-
-  const firstName = user?.name?.split(' ')[0] || 'there';
+  const plan = (quota?.plan || me?.plan || 'free').toLowerCase();
+  const limit = LIMITS[plan] ?? LIMITS.free;
+  const used = quota?.used ?? 0;
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+  const first = (me?.name || '').split(' ')[0] || 'there';
+  const connected = (act?.recent?.length || 0) > 0;
+  const usedAgent = (act?.byAction || []).some((a) => a.action === 'agent');
+  const maxCnt = Math.max(1, ...(act?.byAction || []).map((a) => a.cnt));
+  const weekTotal = (act?.byAction || []).reduce((n, a) => n + a.cnt, 0);
 
   return (
     <>
-      <div className="topbar">
-        <div className="topbar-copy">
-          <h2>Welcome back, {firstName}.</h2>
-          <p>Here's a quick look at your workspace, quota, and setup status.</p>
+      <div className="up-head">
+        <div>
+          <h1>{greeting()}, {first}.</h1>
+          <p>Your agent, usage and setup in one place.</p>
         </div>
-        <div className="topbar-actions">
-          <a className="secondary-button" href="/api-key">
-            <KeyRound size={16} />
-            Connect extension
-          </a>
-          <a className="primary-button" href="/billing">
-            <Zap size={16} />
-            Upgrade plan
-          </a>
+        <div className="up-actions">
+          <Link className="secondary-button" to="/api-key">Copy API key</Link>
+          {plan === 'free' && <Link className="primary-button" to="/billing">Upgrade</Link>}
         </div>
       </div>
 
-      <div className="hero-grid">
-        <section className="hero-card stack">
-          <span className="eyebrow">
-            <Rocket size={12} />
-            {(info?.plan || 'free').toUpperCase()} plan
-          </span>
-          <h3>
-            Your coding agent is ready.
-          </h3>
+      <div className="up-hero">
+        <div>
+          <span className="up-pill">{plan.toUpperCase()} plan</span>
+          <h2 style={{ marginTop: 12 }}>{connected ? 'Your agent is connected.' : 'Connect the extension to start.'}</h2>
           <p>
-            Open the DevMind sidebar in Agent mode and describe what to build or fix. It reads your project,
-            edits across files, runs your checks, and leaves every change for you to keep or undo.
+            {connected
+              ? 'Open the DevMind sidebar in Agent mode and describe what to build or fix. Every change comes back as a diff you keep or undo, with a checkpoint on each message.'
+              : 'Install DevMind in VS Code, Cursor or Windsurf, paste your API key, and ask the agent for your first change.'}
           </p>
-          <div className="split-actions" style={{ marginTop: 6 }}>
-            <a className="primary-button" href="/api-key">
-              View setup guide
-              <ArrowRight size={16} />
-            </a>
-            <a className="ghost-button" href="/billing">
-              Compare plans
-            </a>
+          <div className="up-actions">
+            {connected
+              ? <a className="primary-button" href="vscode:extension/DevmindAi.devmind-ai">Open in VS Code</a>
+              : <a className="primary-button" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install extension</a>}
+            <Link className="ghost-button" to="/ai-studio">Agent settings</Link>
           </div>
-        </section>
-
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 14 }}>Daily quota</strong>
-            <span className="muted" style={{ fontSize: 13 }}>
-              {used} / {limit}
-            </span>
-          </div>
-          <div className="progress">
-            <span style={{ width: `${usagePercent}%` }} />
-          </div>
-          <div className="mini-grid" style={{ marginTop: 6 }}>
-            <div className="status-card">
-              <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>Remaining</div>
-              <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{remaining}</div>
-            </div>
-            <div className="status-card">
-              <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>Resets</div>
-              <div style={{ fontSize: 14, fontWeight: 600 }}>In 24h</div>
-            </div>
-          </div>
-        </section>
+        </div>
+        <div className="up-ring" style={{ ['--p' as any]: pct }} aria-label={`${used} of ${limit} requests used today`}>
+          <div><b>{Math.max(0, limit - used)}</b><span>requests left today</span></div>
+        </div>
       </div>
 
-      <div className="stats-grid">
-        {[
-          {
-            label: 'Plan',
-            value: (info?.plan || 'free').toUpperCase(),
-            foot: 'Manage from billing.',
-            icon: <Rocket size={16} />,
-          },
-          {
-            label: 'Used today',
-            value: used,
-            foot: 'Resets every 24 hours.',
-            icon: <BarChart3 size={16} />,
-          },
-          {
-            label: 'Remaining',
-            value: remaining,
-            foot: 'Across all extension actions.',
-            icon: <Zap size={16} />,
-          },
-          {
-            label: 'Account type',
-            value: user?.is_admin ? 'Admin' : 'User',
-            foot: user?.email,
-            icon: <ShieldCheck size={16} />,
-          },
-        ].map((item) => (
-          <article key={item.label} className="metric-card">
-            <div className="metric-head">
-              <span className="metric-label">{item.label}</span>
-              <span className="metric-icon">{item.icon}</span>
-            </div>
-            <p className="metric-value">{item.value}</p>
-            <div className="metric-foot">{item.foot}</div>
-          </article>
-        ))}
+      <div className="up-grid c3" style={{ marginTop: 14 }}>
+        <div className="up-card up-stat"><div className="k">Used today</div><div className="v">{used}<small>/ {limit}</small></div><div className="f">Resets on a rolling 24 hours</div></div>
+        <div className="up-card up-stat"><div className="k">Last 7 days</div><div className="v">{weekTotal}</div><div className="f">Requests across all features</div></div>
+        <div className="up-card up-stat"><div className="k">Member since</div><div className="v" style={{ fontSize: 22 }}>{me?.created_at ? new Date(me.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—'}</div><div className="f">{me?.email}</div></div>
       </div>
 
-      <div className="detail-grid">
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15 }}>Recent extension usage</strong>
-            <span className="badge slate">
-              <Activity size={13} />
-              Latest
-            </span>
-          </div>
-          {activity?.recent?.length ? (
-            <div className="table-wrap" style={{ marginTop: 4 }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Action</th>
-                    <th>Model</th>
-                    <th>Status</th>
-                    <th>Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {activity.recent.slice(0, 12).map((row: any) => (
-                    <tr key={row.id}>
-                      <td>
-                        <span className="badge purple">{row.action}</span>
-                      </td>
-                      <td className="muted" style={{ fontSize: 13 }}>
-                        {row.model || '—'}
-                      </td>
-                      <td>
-                        <span className={`badge ${row.status === 'error' ? 'pink' : 'green'}`}>{row.status || 'ok'}</span>
-                      </td>
-                      <td className="muted" style={{ fontSize: 13 }}>
-                        <Clock size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                        {new Date(row.created_at).toLocaleString('en-IN')}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-              No requests logged yet. Use the VS Code extension, then refresh this page.
-            </p>
-          )}
-        </section>
-
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15 }}>Last 7 days by action</strong>
-            <span className="badge blue">Totals</span>
-          </div>
-          {activity?.byAction?.length ? (
-            <ul className="stack" style={{ gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
-              {activity.byAction.map((row: any) => (
-                <li key={row.action} className="row" style={{ justifyContent: 'space-between' }}>
-                  <span className="badge slate">{row.action}</span>
-                  <span style={{ fontWeight: 600 }}>{row.cnt}</span>
-                </li>
+      <div className="up-grid main" style={{ marginTop: 14 }}>
+        <div className="up-card">
+          <div className="up-card-h"><div><h2>Recent activity</h2><div className="sub">Requests from your extension</div></div></div>
+          {act?.recent?.length ? (
+            <div className="up-list">
+              {act.recent.slice(0, 10).map((r) => (
+                <div className="up-row" key={r.id}>
+                  <span className="t">{ACTION_LABEL[r.action] || r.action}</span>
+                  <span className={`up-pill ${r.status === 'error' ? 'err' : 'ok'}`}>{r.status === 'error' ? 'failed' : 'ok'}</span>
+                  <span className="m">{ago(r.created_at)}</span>
+                </div>
               ))}
-            </ul>
-          ) : (
-            <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-              A per-action breakdown appears after you use different extension features.
-            </p>
-          )}
-        </section>
-      </div>
+            </div>
+          ) : <div className="up-empty">No requests yet. Your activity shows up here once the extension is connected.</div>}
+        </div>
 
-      <div className="detail-grid">
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15 }}>Get started in VS Code</strong>
-            <span className="badge purple">4 steps</span>
+        <div className="up-grid" style={{ alignContent: 'start' }}>
+          <div className="up-card">
+            <div className="up-card-h"><div><h2>Get set up</h2><div className="sub">{[true, connected, usedAgent].filter(Boolean).length} of 3 done</div></div></div>
+            <div className="up-checks">
+              <div className="up-check done"><span className="ic">✓</span><div><b>Create your account</b><span>Your API key is ready.</span></div></div>
+              <div className={`up-check${connected ? ' done' : ''}`}><span className="ic">{connected ? '✓' : '2'}</span><div><b>Connect the extension</b><span>Run “DevMind: Set API Key” and paste your <Link className="up-link-inline" to="/api-key">key</Link>.</span></div></div>
+              <div className={`up-check${usedAgent ? ' done' : ''}`}><span className="ic">{usedAgent ? '✓' : '3'}</span><div><b>Run your first agent task</b><span>Switch the chat to Agent and ask for a change.</span></div></div>
+            </div>
           </div>
-          <ol className="step-list">
-            {setupSteps.map((step, index) => (
-              <li key={step}>
-                <span className="step-number">{index + 1}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
 
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15 }}>Account</strong>
-            <span className={`badge ${user?.is_admin ? 'pink' : 'slate'}`}>
-              {user?.is_admin ? 'Admin' : 'Member'}
-            </span>
-          </div>
-          <div className="stack" style={{ gap: 10 }}>
-            <div className="row">
-              <span className="muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Mail size={14} /> Email
-              </span>
-              <span style={{ fontSize: 14 }}>{user?.email}</span>
-            </div>
-            <div className="row">
-              <span className="muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <ShieldCheck size={14} /> Name
-              </span>
-              <span style={{ fontSize: 14 }}>{user?.name || 'Not set'}</span>
-            </div>
-            <div className="row">
-              <span className="muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Zap size={14} /> Daily limit
-              </span>
-              <span style={{ fontSize: 14 }}>{limit} requests</span>
-            </div>
-            <div className="row">
-              <span className="muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Calendar size={14} /> Member since
-              </span>
-              <span style={{ fontSize: 14 }}>
-                {user?.created_at ? new Date(user.created_at).toLocaleDateString('en-IN') : '—'}
-              </span>
-            </div>
-            <div className="row">
-              <span className="muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                <Clock size={14} /> Last sign-in
-              </span>
-              <span style={{ fontSize: 14 }}>
-                {user?.last_login_at ? new Date(user.last_login_at).toLocaleString('en-IN') : '—'}
-              </span>
-            </div>
-            {user?.ip_address ? (
-              <div className="row">
-                <span className="muted" style={{ fontSize: 13 }}>
-                  Last IP (from dashboard login)
-                </span>
-                <code style={{ fontSize: 13 }}>{user.ip_address}</code>
+          <div className="up-card">
+            <div className="up-card-h"><h2>Last 7 days by feature</h2></div>
+            {act?.byAction?.length ? (
+              <div className="up-bars">
+                {act.byAction.slice(0, 6).map((a) => (
+                  <div className="b" key={a.action}>
+                    <span>{ACTION_LABEL[a.action] || a.action}</span>
+                    <div className="up-bar"><i style={{ width: `${(a.cnt / maxCnt) * 100}%` }} /></div>
+                    <span>{a.cnt}</span>
+                  </div>
+                ))}
               </div>
-            ) : null}
+            ) : <div className="up-empty">Nothing yet this week.</div>}
           </div>
-        </section>
+
+          <div className="up-card">
+            <div className="up-card-h"><h2>New in 2.5</h2></div>
+            <div className="up-news">
+              <div><span className="up-dot" /><p><b>Checkpoints.</b> <span>Restore files and chat to before any message.</span></p></div>
+              <div><span className="up-dot" /><p><b>Inline diffs.</b> <span>Keep or undo changes right in the editor.</span></p></div>
+              <div><span className="up-dot" /><p><b>Rules and memory.</b> <span>.devmind/rules.md plus what the agent learns.</span></p></div>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );

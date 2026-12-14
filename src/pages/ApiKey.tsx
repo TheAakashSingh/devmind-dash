@@ -1,30 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Eye, EyeOff, ExternalLink, KeyRound } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff } from 'lucide-react';
 import api from '../hooks/useApi';
+
+const OPEN_VSX = 'https://open-vsx.org/extension/DevmindAi/devmind-ai';
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=DevmindAi.devmind-ai';
 
 export default function ApiKey() {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
   const [apiKey, setApiKey] = useState(localStorage.getItem('devmind_apikey') || '');
-  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
     api.get('/auth/me').then((res) => {
-      setUser(res.data);
-      if (res.data.api_key) {
+      if (res.data?.api_key) {
         localStorage.setItem('devmind_apikey', res.data.api_key);
         setApiKey(res.data.api_key);
       }
     });
   }, []);
 
-  const hiddenKey = useMemo(
-    () =>
-      apiKey
-        ? `${apiKey.slice(0, 6)}${'*'.repeat(Math.max(apiKey.length - 10, 8))}${apiKey.slice(-4)}`
-        : 'No API key available',
-    [apiKey]
-  );
+  const shown = useMemo(() => (!apiKey ? 'Loading…' : visible ? apiKey : `${apiKey.slice(0, 6)}${'•'.repeat(22)}${apiKey.slice(-4)}`), [apiKey, visible]);
 
   const copy = async () => {
     if (!apiKey) return;
@@ -35,103 +30,54 @@ export default function ApiKey() {
 
   return (
     <>
-      <div className="topbar">
-        <div className="topbar-copy">
-          <h2>Connect the extension</h2>
-          <p>
-            After Gmail OTP verification, copy this key once and paste it into the VS Code
-            extension. The dashboard, billing, and extension stay on the same account.
-          </p>
-        </div>
-        <div className="topbar-actions">
-          <a
-            className="primary-button"
-            href="https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Install for VS Code
-            <ExternalLink size={16} />
-          </a>
+      <div className="up-head">
+        <div>
+          <h1>Extension setup</h1>
+          <p>Connect DevMind in your editor. It takes about a minute.</p>
         </div>
       </div>
 
-      <div className="detail-grid">
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <KeyRound size={16} /> Your API key
-            </strong>
-            <span className="badge purple">Secret</span>
-          </div>
-          <div className="keybox">
-            <code>{visible ? apiKey || 'No API key available' : hiddenKey}</code>
-            <button
-              className="icon-btn"
-              title={visible ? 'Hide' : 'Reveal'}
-              onClick={() => setVisible((v) => !v)}
-            >
-              {visible ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
-            <button className="icon-btn" title="Copy" onClick={copy} disabled={!apiKey}>
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-            </button>
-          </div>
-          <div className="notice">
-            Signed in as <strong>{user?.email || 'your account'}</strong>. Never commit this key to source control.
-          </div>
-        </section>
-
-        <section className="code-card">
-          <div className="code-head">
-            <strong>Setup flow</strong>
-            <span className="badge slate">4 steps</span>
-          </div>
-          <pre>{[
-            '1.  Open VS Code',
-            '2.  Press Ctrl+Shift+P  (Cmd+Shift+P on macOS)',
-            '3.  Run  DevMind: Set API Key',
-            '4.  Paste the API key from this page',
-            '',
-            'Or open the DevMind sidebar after the key is saved.',
-          ].join('\n')}</pre>
-        </section>
+      <div className="up-card">
+        <div className="up-card-h"><div><h2>Your API key</h2><div className="sub">Paste it into the extension. Keep it private, like a password.</div></div></div>
+        <div className="up-key">
+          <code>{shown}</code>
+          <button className="ghost-button" onClick={() => setVisible((v) => !v)} aria-label={visible ? 'Hide key' : 'Show key'}>{visible ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+          <button className="primary-button" onClick={copy} disabled={!apiKey}>{copied ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy key</>}</button>
+        </div>
       </div>
 
-      <div className="detail-grid">
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15 }}>Why this flow works</strong>
-          </div>
-          <ul className="feature-list">
-            <li>
-              <Check size={16} color="#4ade80" />
-              <span>Gmail OTP keeps signup safe and simple.</span>
-            </li>
-            <li>
-              <Check size={16} color="#4ade80" />
-              <span>Your dashboard and extension stay tied to one verified account.</span>
-            </li>
-            <li>
-              <Check size={16} color="#4ade80" />
-              <span>You only paste the key once, then the extension works normally.</span>
-            </li>
-          </ul>
-        </section>
+      <div className="up-grid main" style={{ marginTop: 14 }}>
+        <div className="up-card">
+          <div className="up-card-h"><h2>Connect in four steps</h2></div>
+          <ol className="up-steps">
+            <li><div><b>Install DevMind</b><p>VS Code: <a className="up-link-inline" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">VS Code Marketplace</a>. Cursor, Windsurf or VSCodium: <a className="up-link-inline" href={OPEN_VSX} target="_blank" rel="noreferrer">Open VSX</a>.</p></div></li>
+            <li><div><b>Open the command palette</b><p>Press <span className="up-kbd">Ctrl</span> <span className="up-kbd">Shift</span> <span className="up-kbd">P</span> (<span className="up-kbd">⌘</span> <span className="up-kbd">Shift</span> <span className="up-kbd">P</span> on Mac).</p></div></li>
+            <li><div><b>Run “DevMind: Set API Key”</b><p>Paste the key above. It’s stored in your editor’s secure storage, not in settings.json.</p></div></li>
+            <li><div><b>Ask the agent</b><p>Open the DevMind sidebar, keep the mode on Agent, and describe what to build or fix.</p></div></li>
+          </ol>
+        </div>
 
-        <section className="panel stack">
-          <div className="row">
-            <strong style={{ fontSize: 15 }}>Next</strong>
+        <div className="up-grid" style={{ alignContent: 'start' }}>
+          <div className="up-card">
+            <div className="up-card-h"><h2>Teach it your project</h2></div>
+            <p className="sub" style={{ marginTop: 0 }}>Add a <code>.devmind/rules.md</code> file to your repo with your conventions. DevMind also reads <code>AGENTS.md</code> and <code>.cursorrules</code>. Run <b>DevMind: Edit Project Rules</b> to create one.</p>
           </div>
-          <div className="split-actions">
-            <a className="secondary-button" href="/">
-              Back to overview
-            </a>
-            <a className="ghost-button" href="/billing">
-              Compare plans
-            </a>
+          <div className="up-card">
+            <div className="up-card-h"><h2>Useful commands</h2></div>
+            <div className="up-list">
+              {[
+                ['DevMind: Keep All Agent Changes', 'Accept every pending edit'],
+                ['DevMind: Undo All Agent Changes', 'Restore every edited file'],
+                ['DevMind: Manage Memories', 'See or delete what it remembers'],
+                ['DevMind: Set API Key', 'Connect or switch accounts'],
+              ].map(([c, d]) => (
+                <div className="up-row" key={c} style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
+                  <div><div className="t">{c}</div><div className="m">{d}</div></div>
+                </div>
+              ))}
+            </div>
           </div>
-        </section>
+        </div>
       </div>
     </>
   );

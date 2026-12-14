@@ -1,191 +1,114 @@
 import { useEffect, useState } from 'react';
-import { Check, CreditCard, Receipt } from 'lucide-react';
 import api from '../hooks/useApi';
 
 const PLANS = [
-  {
-    id: 'solo',
-    name: 'Solo',
-    priceInr: 199,
-    priceUsd: 3.99,
-    limit: 100,
-    popular: false,
-    desc: 'For individual developers.',
-    features: ['100 requests / day', 'Autocomplete + chat', 'Explain, fix, refactor', 'Email support'],
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    priceInr: 449,
-    priceUsd: 8.99,
-    limit: 500,
-    popular: true,
-    desc: 'For heavy daily users.',
-    features: ['500 requests / day', 'Everything in Solo', 'Priority model routing', 'Priority email support'],
-  },
-  {
-    id: 'team',
-    name: 'Team',
-    priceInr: 349,
-    priceUsd: 6.99,
-    limit: 2000,
-    popular: false,
-    desc: 'For teams with shared admin.',
-    features: ['2,000 requests / day / seat', 'Admin console', 'Centralized billing', 'Slack support'],
-  },
+  { id: 'solo', name: 'Solo', inr: 199, usd: 3.99, desc: 'For one developer shipping every day.', features: ['100 requests a day', 'Agent mode with checkpoints', 'Inline diffs, rules and memory', 'Email support'] },
+  { id: 'pro', name: 'Pro', inr: 449, usd: 8.99, popular: true, desc: 'Heavy agent use across large codebases.', features: ['500 requests a day', 'Everything in Solo', 'Priority model routing', 'Priority support'] },
+  { id: 'team', name: 'Team', inr: 349, usd: 6.99, desc: 'Shared team policies and an admin console.', features: ['2,000 requests a day', 'Team policies for every member', 'Admin console', 'Centralised billing'] },
 ];
 
 export default function Billing() {
   const [loading, setLoading] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
   const [history, setHistory] = useState<any[]>([]);
-  const [currentPlan, setCurrentPlan] = useState<string>('free');
+  const [currentPlan, setCurrentPlan] = useState('free');
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
-  const [error, setError] = useState<string>('');
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     Promise.all([api.get('/billing/history'), api.get('/auth/me')]).then(([h, u]) => {
       setHistory(h.data || []);
       setCurrentPlan(u.data?.plan || 'free');
-    });
-  }, [done]);
+    }).catch(() => undefined);
+  }, [refresh]);
 
   const pay = async (planId: string) => {
     setLoading(planId);
-    setError('');
+    setNote(null);
     try {
       const res = await api.post('/billing/create-order', { plan: planId, currency });
-      const { orderId, amount } = res.data as { orderId: string; amount: number; currency: string };
-
-      const options = {
-        key: (import.meta as any).env?.VITE_RAZORPAY_KEY || 'rzp_test_xxxx',
+      const { orderId, amount } = res.data as { orderId: string; amount: number };
+      const Razorpay = (window as any).Razorpay;
+      if (!Razorpay) throw new Error('Checkout did not load. Disable ad blockers for this page and try again.');
+      const rzp = new Razorpay({
+        key: (import.meta as any).env?.VITE_RAZORPAY_KEY,
         amount,
         currency,
-        name: 'DevMind AI',
-        description: `DevMind ${planId} plan (${currency})`,
+        name: 'DevMind',
+        description: `${PLANS.find((p) => p.id === planId)?.name} plan, monthly`,
         order_id: orderId,
-        handler: async (response: any) => {
-          await api.post('/billing/verify', {
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-            plan: planId,
-            currency,
-          });
-          setDone(planId);
-          setCurrentPlan(planId);
+        theme: { color: '#111214' },
+        modal: { ondismiss: () => setLoading(null) },
+        handler: async (r: any) => {
+          try {
+            const v = await api.post('/billing/verify', { razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature });
+            setCurrentPlan(v.data?.plan || planId);
+            setNote({ ok: true, text: `You're on ${String(v.data?.plan || planId).toUpperCase()}. Your new daily limit applies right away.` });
+            setRefresh((n) => n + 1);
+          } catch (e: any) {
+            setNote({ ok: false, text: `Payment received but activation failed: ${e?.response?.data?.error || 'unknown error'}. Contact support@singhjitech.com with payment ID ${r.razorpay_payment_id}.` });
+          } finally {
+            setLoading(null);
+          }
         },
-        theme: { color: '#a78bfa' },
-      };
-      const razorpay = new (window as any).Razorpay(options);
-      razorpay.open();
-    } catch {
-      setError('Payment failed or was cancelled. Please retry.');
-    } finally {
+      });
+      rzp.open();
+    } catch (e: any) {
+      setNote({ ok: false, text: e?.response?.data?.error || e?.message || 'Could not start checkout. Try again.' });
       setLoading(null);
     }
   };
 
   return (
     <>
-      <div className="topbar">
-        <div className="topbar-copy">
-          <h2>Plans & billing</h2>
-          <p>Lower monthly pricing. Amount charged always matches the live order from our server.</p>
+      <div className="up-head">
+        <div>
+          <h1>Plan & billing</h1>
+          <p>You're on <b>{currentPlan.toUpperCase()}</b>. Upgrades apply instantly.</p>
         </div>
-        <div className="split-actions">
-          <button className={currency === 'INR' ? 'primary-button' : 'secondary-button'} onClick={() => setCurrency('INR')}>INR (₹)</button>
-          <button className={currency === 'USD' ? 'primary-button' : 'secondary-button'} onClick={() => setCurrency('USD')}>USD ($)</button>
+        <div className="up-seg" role="group" aria-label="Currency">
+          <button className={currency === 'INR' ? 'on' : ''} onClick={() => setCurrency('INR')}>₹ INR</button>
+          <button className={currency === 'USD' ? 'on' : ''} onClick={() => setCurrency('USD')}>$ USD</button>
         </div>
       </div>
 
-      {done ? (
-        <div className="success-text">
-          <strong>{done.toUpperCase()}</strong> plan activated successfully.
-        </div>
-      ) : null}
-      {error ? <div className="empty-state"><span className="muted">{error}</span></div> : null}
+      {note && <div className={`up-note ${note.ok ? 'ok' : 'err'}`} style={{ marginBottom: 14 }}>{note.text}</div>}
 
-      <div className="pricing-grid">
-        {PLANS.map((plan) => {
-          const isCurrent = currentPlan === plan.id;
-          const buttonLabel = isCurrent
-            ? 'Current plan'
-            : loading === plan.id
-            ? 'Processing…'
-            : `Upgrade to ${plan.name}`;
-
+      <div className="up-plans">
+        {PLANS.map((p) => {
+          const cur = currentPlan === p.id;
           return (
-            <section key={plan.id} className={`pricing-card${plan.popular ? ' popular' : ''}`}>
-              <div className="row">
-                <h3>{plan.name}</h3>
-                {isCurrent ? <span className="badge green">Current</span> : null}
-              </div>
-              <div className="price-row">
-                <strong>{currency === 'INR' ? `₹${plan.priceInr}` : `$${plan.priceUsd.toFixed(2)}`}</strong>
-                <span className="muted">/month</span>
-              </div>
-              <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>{plan.desc}</p>
-              <ul className="feature-list">
-                {plan.features.map((feature) => (
-                  <li key={feature}>
-                    <Check size={16} color="#4ade80" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                className={isCurrent || !plan.popular ? 'secondary-button' : 'primary-button'}
-                disabled={Boolean(loading) || isCurrent}
-                onClick={() => pay(plan.id)}
-              >
-                <CreditCard size={16} />
-                {buttonLabel}
+            <div key={p.id} className={`up-plan${p.popular ? ' pop' : ''}${cur ? ' cur' : ''}`}>
+              <div className="ph"><h3>{p.name}</h3>{cur ? <span className="up-pill ok">Current</span> : p.popular ? <span className="up-pill">Most used</span> : null}</div>
+              <div className="pr">{currency === 'INR' ? `₹${p.inr}` : `$${p.usd.toFixed(2)}`}<span> /month</span></div>
+              <p className="sub" style={{ margin: 0 }}>{p.desc}</p>
+              <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+              <button className={p.popular && !cur ? 'primary-button' : 'secondary-button'} disabled={cur || Boolean(loading)} onClick={() => pay(p.id)}>
+                {cur ? 'Current plan' : loading === p.id ? 'Opening checkout…' : `Upgrade to ${p.name}`}
               </button>
-            </section>
+            </div>
           );
         })}
       </div>
 
-      <section className="table-wrap">
-        <div className="table-head">
-          <strong>Payment history</strong>
-          <span className="badge slate">
-            <Receipt size={13} />
-            {history.length} record{history.length === 1 ? '' : 's'}
-          </span>
-        </div>
+      <div className="up-card" style={{ marginTop: 14 }}>
+        <div className="up-card-h"><div><h2>Payment history</h2><div className="sub">{history.length} payment{history.length === 1 ? '' : 's'}</div></div></div>
         {history.length ? (
-          <table>
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th>Amount</th>
-                <th>Payment ID</th>
-                <th>Date</th>
-              </tr>
-            </thead>
+          <table className="up-table">
+            <thead><tr><th>Plan</th><th>Amount</th><th>Payment ID</th><th>Date</th></tr></thead>
             <tbody>
-              {history.map((entry) => (
-                <tr key={`${entry.payment_id}-${entry.created_at}`}>
-                  <td>
-                    <span className="badge purple">{String(entry.plan).toUpperCase()}</span>
-                  </td>
-                  <td>{entry.currency === 'USD' ? `$${(entry.amount / 100).toLocaleString('en-US')}` : `₹${(entry.amount / 100).toLocaleString('en-IN')}`}</td>
-                  <td style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, color: 'var(--muted)' }}>
-                    {entry.payment_id}
-                  </td>
-                  <td>{new Date(entry.created_at).toLocaleDateString('en-IN')}</td>
+              {history.map((h) => (
+                <tr key={`${h.payment_id}-${h.created_at}`}>
+                  <td><span className="up-pill">{String(h.plan).toUpperCase()}</span></td>
+                  <td className="mono">{h.currency === 'USD' ? `$${(h.amount / 100).toFixed(2)}` : `₹${(h.amount / 100).toLocaleString('en-IN')}`}</td>
+                  <td className="mono" style={{ color: 'var(--muted)' }}>{h.payment_id}</td>
+                  <td>{new Date(h.created_at).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        ) : (
-          <div className="empty-state">
-            <span className="muted">No payments yet. Your free plan is still active.</span>
-          </div>
-        )}
-      </section>
+        ) : <div className="up-empty">No payments yet. You're on the free plan.</div>}
+      </div>
     </>
   );
 }

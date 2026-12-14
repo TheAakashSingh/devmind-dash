@@ -65,8 +65,7 @@ const navSections: {
         icon: <TrendingUp size={16} />,
       },
       { to: '/admin/memory', label: 'Team memory', desc: 'Policies', icon: <Sparkles size={16} /> },
-      { to: '/admin/migrate', label: 'Move server', desc: 'Copy accounts to AWS', icon: <RefreshCw size={16} /> },
-    ],
+          ],
   },
 ];
 
@@ -98,6 +97,7 @@ export function AdminLayout() {
             </span>
             <strong>DevMind</strong>
             <span className="muted admin-console-sub">Workspace controls</span>
+            <NavLink to="/" className="ghost-button" style={{ marginTop: 10, justifyContent: 'flex-start' }}>← Back to my workspace</NavLink>
           </div>
           <nav className="admin-console-nav">
             {navSections.map((section) => (
