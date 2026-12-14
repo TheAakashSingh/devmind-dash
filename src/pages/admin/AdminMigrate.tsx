@@ -5,6 +5,8 @@ const NEW_API = 'https://api-devmind-new.singhjitech.com/v1';
 
 type Log = { text: string; kind?: 'ok' | 'err' };
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 // Copies every account from the current API (via this admin session) to the new server.
 // Users keep their IDs and API keys, so the extension keeps working after the switch.
 export default function AdminMigrate() {
@@ -12,6 +14,26 @@ export default function AdminMigrate() {
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState<Log[]>([]);
   const log = (text: string, kind?: Log['kind']) => setLogs((l) => [...l, { text, kind }]);
+
+  // The old server allows 60 requests a minute per IP, so reads are paced and
+  // a 429 waits for the window to reset instead of failing the whole copy.
+  let lastCall = 0;
+  async function oldGet(url: string, params?: Record<string, unknown>) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const wait = lastCall + 1100 - Date.now();
+      if (wait > 0) await sleep(wait);
+      lastCall = Date.now();
+      try {
+        return await api.get(url, { params });
+      } catch (e: any) {
+        if (e?.response?.status !== 429) throw e;
+        const retry = Number(e.response.headers?.['retry-after']) || 60;
+        log(`Old server asked us to slow down. Waiting ${retry}s, then continuing…`);
+        await sleep((retry + 2) * 1000);
+      }
+    }
+    throw new Error('The old server kept refusing requests. Try again in a few minutes.');
+  }
 
   async function run() {
     setRunning(true);
@@ -24,7 +46,7 @@ export default function AdminMigrate() {
 
       const ids: string[] = [];
       for (let page = 1; page < 500; page++) {
-        const r = await api.get('/admin/users', { params: { page } });
+        const r = await oldGet('/admin/users', { page });
         const rows = r.data?.users || [];
         rows.forEach((u: any) => ids.push(u.id));
         if (!rows.length || ids.length >= Number(r.data?.total || 0)) break;
@@ -33,17 +55,16 @@ export default function AdminMigrate() {
 
       const users: any[] = [];
       const payments = new Map<string, any>();
-      for (let i = 0; i < ids.length; i += 5) {
-        const batch = await Promise.all(ids.slice(i, i + 5).map((id) => api.get(`/admin/users/${id}`).then((r) => r.data)));
-        for (const d of batch) {
-          users.push(d.user);
-          for (const p of d.payments || []) if (p.payment_id) payments.set(p.payment_id, { ...p, user_id: d.user.id });
-        }
-        log(`Read ${Math.min(i + 5, ids.length)} / ${ids.length} accounts…`);
+      log(`Reading accounts (about ${Math.ceil(ids.length * 1.1 / 60)} min for ${ids.length} accounts)…`);
+      for (let i = 0; i < ids.length; i++) {
+        const d = (await oldGet(`/admin/users/${ids[i]}`)).data;
+        users.push(d.user);
+        for (const p of d.payments || []) if (p.payment_id) payments.set(p.payment_id, { ...p, user_id: d.user.id });
+        if ((i + 1) % 25 === 0 || i === ids.length - 1) log(`Read ${i + 1} / ${ids.length} accounts…`);
       }
-      const ledger = await api.get('/admin/payments', { params: { limit: 200 } }).catch(() => null);
+      const ledger = await oldGet('/admin/payments', { limit: 200 }).catch(() => null);
       for (const p of ledger?.data?.payments || []) if (p.payment_id && !payments.has(p.payment_id)) payments.set(p.payment_id, p);
-      const tm = await api.get('/admin/team-memory').catch(() => null);
+      const tm = await oldGet('/admin/team-memory').catch(() => null);
       const teamMemory = tm?.data?.items || [];
       log(`Collected ${payments.size} payments and ${teamMemory.length} team policies.`);
 
@@ -79,7 +100,7 @@ export default function AdminMigrate() {
         <h2>Move to new server</h2>
         <p className="muted">
           Copies every account, plan, payment and team policy to the new server. Users keep their API keys,
-          so the extension keeps working after the switch. Safe to run more than once.
+          so the extension keeps working after the switch. Safe to run more than once. Keep this page open until you see Done.
         </p>
       </div>
       <div className="panel stack">
