@@ -4,6 +4,7 @@ import '../landing.css';
 
 const OPEN_VSX = 'https://open-vsx.org/extension/DevmindAi/devmind-ai';
 const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
+const SINGHJI = 'https://singhjitech.com';
 
 const STEPS = [
   { t: 'Search "login"', d: '3 matches, 2 files' },
@@ -168,7 +169,7 @@ export default function Landing() {
     <div className="lp">
       <div className="lp-glow" aria-hidden />
       <header className="lp-nav">
-        <Link to="/" className="lp-brand"><span className="lp-logo">dm</span>DevMind</Link>
+        <Link to="/" className="lp-brand" aria-label="DevMind by SinghJi Tech"><span className="lp-logo">dm</span><span>DevMind<small>by SinghJi Tech</small></span></Link>
         <nav>
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
@@ -179,7 +180,7 @@ export default function Landing() {
       </header>
 
       <section className="lp-hero">
-        <div className="lp-chip"><span className="dot" />Checkpoints, inline diffs and memory are here in 2.5</div>
+        <div className="lp-chip"><span className="dot" />SinghJi Tech presents DevMind 2.6: one-click sign-in from your editor</div>
         <h1>The coding agent that finishes the job.</h1>
         <p className="lp-sub">
           Describe a feature or a bug. DevMind explores your codebase, edits every file it needs, runs your tests,
@@ -199,6 +200,15 @@ export default function Landing() {
         <ol className="loop">
           {LOOP.map((l) => <li key={l.k}><h3>{l.k}</h3><p>{l.d}</p></li>)}
         </ol>
+      </section>
+
+      <section className="lp-sec" id="product">
+        <h2>The real product, not a mock-up.</h2>
+        <p className="lp-lead">Screenshots from the DevMind extension and your DevMind dashboard.</p>
+        <div className="shots">
+          <figure className="shot"><img src="/shots/agent-panel.png" alt="DevMind agent panel in VS Code: search, read, create and edit steps, a passing test run, and Keep or Undo for two changed files" loading="lazy" width="430" height="860" /><figcaption>The agent panel after a request: every step, and each changed file to keep or undo.</figcaption></figure>
+          <figure className="shot"><img src="/shots/dashboard.png" alt="DevMind dashboard showing plan usage, editor connection, product shortcuts and a year of activity" loading="lazy" width="1366" height="768" /><figcaption>Your dashboard: plan usage, editor connection and a year of agent and Tab activity.</figcaption></figure>
+        </div>
       </section>
 
       <section className="lp-sec" id="features">
@@ -311,8 +321,8 @@ export default function Landing() {
       </section>
 
       <footer className="lp-foot">
-        <span>© {new Date().getFullYear()} SinghJi Tech</span>
-        <span><a href="mailto:support@singhjitech.com">support@singhjitech.com</a></span>
+        <span>© {new Date().getFullYear()} <a href={SINGHJI}>SinghJi Tech</a>. DevMind is a product of SinghJi Tech.</span>
+        <span className="lp-org"><a href={SINGHJI}>singhjitech.com</a><a href="mailto:official@singhjitech.com">official@singhjitech.com</a><a href={VS_MARKETPLACE} target="_blank" rel="noreferrer">VS Code Marketplace</a><a href={OPEN_VSX} target="_blank" rel="noreferrer">Open VSX</a></span>
       </footer>
     </div>
   );

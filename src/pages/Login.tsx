@@ -16,6 +16,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  // Where to go after signing in (e.g. back to /connect for the editor). Same-site paths only.
+  const next = (() => { const n = new URLSearchParams(window.location.search).get('next') || '/'; return n.startsWith('/') && !n.startsWith('//') ? n : '/'; })();
 
   const requestOtp = async () => {
     const e = email.trim().toLowerCase();
@@ -37,7 +39,7 @@ export default function Login() {
       const res = await api.post('/auth/verify-otp', { email: email.trim().toLowerCase(), otp: otp.trim(), name: mode === 'signup' ? name.trim() : '' });
       localStorage.setItem('devmind_apikey', res.data.apiKey);
       login(res.data.token);
-      navigate('/');
+      if (next.startsWith('/connect')) window.location.assign(next); else navigate(next);
     } catch (err: any) {
       setError(err.response?.data?.error || 'That code was not accepted.');
     } finally { setLoading(false); }
@@ -46,44 +48,38 @@ export default function Login() {
   return (
     <div className="au">
       <section className="au-form">
-        <Link to="/" className="up-brand"><span className="lg">dm</span>DevMind</Link>
+        <Link to="/home" className="ws-brand"><span className="lg">dm</span><div><b>DevMind</b><span>by SinghJi Tech</span></div></Link>
         <form className="au-box" onSubmit={(e) => { e.preventDefault(); void (step === 'email' ? requestOtp() : verifyOtp()); }}>
           {step === 'email' ? (
             <>
               <h1>{mode === 'signin' ? 'Sign in to DevMind' : 'Create your account'}</h1>
-              <p>{mode === 'signin' ? 'We’ll email you a 6-digit code.' : 'Free plan included. No card needed.'}</p>
+              <p>{next.startsWith('/connect') ? 'Sign in to connect your editor.' : mode === 'signin' ? 'We’ll email you a 6-digit code.' : 'Free plan included. No card needed.'}</p>
               <div className="au-tabs" role="tablist">
                 <button type="button" className={mode === 'signin' ? 'on' : ''} onClick={() => { setMode('signin'); setError(''); }}>Sign in</button>
                 <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => { setMode('signup'); setError(''); }}>Create account</button>
               </div>
               {mode === 'signup' && <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label="Your name" />}
               <input type="email" placeholder="you@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-label="Gmail address" autoFocus />
-              <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Sending code…' : 'Email me a code'}</button>
+              <button className="pill-btn" type="submit" disabled={loading}>{loading ? 'Sending code…' : 'Email me a code'}</button>
             </>
           ) : (
             <>
               <h1>Check your inbox</h1>
               <p>Enter the code we sent to <b>{email.trim().toLowerCase()}</b>. It expires in 10 minutes.</p>
               <input className="au-otp" inputMode="numeric" maxLength={6} placeholder="••••••" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} autoFocus aria-label="6-digit code" />
-              <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Checking…' : 'Continue'}</button>
+              <button className="pill-btn" type="submit" disabled={loading}>{loading ? 'Checking…' : 'Continue'}</button>
               <div className="au-small">Wrong email? <button type="button" onClick={() => { setStep('email'); setOtp(''); setError(''); }}>Go back</button> · Didn’t get it? <button type="button" onClick={() => void requestOtp()}>Send again</button></div>
             </>
           )}
-          {error && <div className="up-note err">{error}</div>}
+          {error && <div className="note err">{error}</div>}
           <div className="au-small">Only Gmail addresses are supported for now.</div>
         </form>
       </section>
 
-      <aside className="au-art" aria-hidden>
+      <aside className="au-art">
         <h2>Describe the change. Review the diff. Ship.</h2>
-        <div className="au-mini">
-          <div className="q">Add pagination to the orders API and update the tests</div>
-          <div className="s"><i />Search "orders"<em>4 files</em></div>
-          <div className="s"><i />Edit src/routes/orders.ts<em>+18 −3</em></div>
-          <div className="s"><i />Edit test/orders.test.ts<em>+24</em></div>
-          <div className="s"><i />Run npm test<em>exit 0</em></div>
-          <div className="r"><span>2 files <b style={{ color: 'var(--add)' }}>+42</b> <b style={{ color: 'var(--del)' }}>−3</b></span><span>Keep all</span></div>
-        </div>
+        <img src="/shots/agent-panel.png" alt="The DevMind agent panel in VS Code after editing two files, with Keep and Undo for each change" />
+        <span className="au-small">DevMind is a product of SinghJi Tech.</span>
       </aside>
     </div>
   );

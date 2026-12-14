@@ -34,10 +34,10 @@ export default function Billing() {
         key: (import.meta as any).env?.VITE_RAZORPAY_KEY,
         amount,
         currency,
-        name: 'DevMind',
+        name: 'SinghJi Tech · DevMind',
         description: `${PLANS.find((p) => p.id === planId)?.name} plan, monthly`,
         order_id: orderId,
-        theme: { color: '#111214' },
+        theme: { color: '#3b82f6' },
         modal: { ondismiss: () => setLoading(null) },
         handler: async (r: any) => {
           try {
@@ -61,29 +61,27 @@ export default function Billing() {
 
   return (
     <>
-      <div className="up-head">
-        <div>
-          <h1>Plan & billing</h1>
-          <p>You're on <b>{currentPlan.toUpperCase()}</b>. Upgrades apply instantly.</p>
-        </div>
-        <div className="up-seg" role="group" aria-label="Currency">
+      <div className="ws-title-row">
+        <h1 className="ws-title">Usage & billing</h1>
+        <div className="seg" role="group" aria-label="Currency">
           <button className={currency === 'INR' ? 'on' : ''} onClick={() => setCurrency('INR')}>₹ INR</button>
           <button className={currency === 'USD' ? 'on' : ''} onClick={() => setCurrency('USD')}>$ USD</button>
         </div>
       </div>
+      <p className="ws-lead">You're on <b>{currentPlan.toUpperCase()}</b>. Upgrades apply instantly.</p>
 
-      {note && <div className={`up-note ${note.ok ? 'ok' : 'err'}`} style={{ marginBottom: 14 }}>{note.text}</div>}
+      {note && <div className={`note ${note.ok ? 'ok' : 'err'}`}>{note.text}</div>}
 
-      <div className="up-plans">
+      <div className="ws-grid g3">
         {PLANS.map((p) => {
           const cur = currentPlan === p.id;
           return (
-            <div key={p.id} className={`up-plan${p.popular ? ' pop' : ''}${cur ? ' cur' : ''}`}>
-              <div className="ph"><h3>{p.name}</h3>{cur ? <span className="up-pill ok">Current</span> : p.popular ? <span className="up-pill">Most used</span> : null}</div>
+            <div key={p.id} className={`plan-card${p.popular ? ' pop' : ''}${cur ? ' cur' : ''}`}>
+              <div className="ph"><b>{p.name}</b>{cur ? <span className="tag ok">Current</span> : p.popular ? <span className="tag blue">Most used</span> : null}</div>
               <div className="pr">{currency === 'INR' ? `₹${p.inr}` : `$${p.usd.toFixed(2)}`}<span> /month</span></div>
-              <p className="sub" style={{ margin: 0 }}>{p.desc}</p>
+              <p className="meta" style={{ margin: 0 }}>{p.desc}</p>
               <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-              <button className={p.popular && !cur ? 'primary-button' : 'secondary-button'} disabled={cur || Boolean(loading)} onClick={() => pay(p.id)}>
+              <button className={p.popular && !cur ? 'pill-btn' : 'pill-btn dark'} disabled={cur || Boolean(loading)} onClick={() => pay(p.id)}>
                 {cur ? 'Current plan' : loading === p.id ? 'Opening checkout…' : `Upgrade to ${p.name}`}
               </button>
             </div>
@@ -91,15 +89,15 @@ export default function Billing() {
         })}
       </div>
 
-      <div className="up-card" style={{ marginTop: 14 }}>
-        <div className="up-card-h"><div><h2>Payment history</h2><div className="sub">{history.length} payment{history.length === 1 ? '' : 's'}</div></div></div>
+      <div className="card">
+        <div className="card-h"><div className="t"><b>Payment history</b><span>{history.length} payment{history.length === 1 ? '' : 's'}</span></div></div>
         {history.length ? (
-          <table className="up-table">
+          <table className="tbl">
             <thead><tr><th>Plan</th><th>Amount</th><th>Payment ID</th><th>Date</th></tr></thead>
             <tbody>
               {history.map((h) => (
                 <tr key={`${h.payment_id}-${h.created_at}`}>
-                  <td><span className="up-pill">{String(h.plan).toUpperCase()}</span></td>
+                  <td><span className="tag">{String(h.plan).toUpperCase()}</span></td>
                   <td className="mono">{h.currency === 'USD' ? `$${(h.amount / 100).toFixed(2)}` : `₹${(h.amount / 100).toLocaleString('en-IN')}`}</td>
                   <td className="mono" style={{ color: 'var(--muted)' }}>{h.payment_id}</td>
                   <td>{new Date(h.created_at).toLocaleDateString()}</td>
@@ -107,7 +105,7 @@ export default function Billing() {
               ))}
             </tbody>
           </table>
-        ) : <div className="up-empty">No payments yet. You're on the free plan.</div>}
+        ) : <div className="empty">No payments yet. You're on the free plan.</div>}
       </div>
     </>
   );

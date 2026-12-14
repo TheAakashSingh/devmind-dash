@@ -3,20 +3,106 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08080a" />
-    <title>DevMind: the AI coding agent for VS Code</title>
-    <meta name="description" content="DevMind reads your codebase, edits across files, runs your tests, and shows every change as a diff you keep or undo." />
+    <meta name="theme-color" content="#171717" />
+    <title>DevMind AI Coding Agent for VS Code, Cursor and Windsurf | SinghJi Tech</title>
+    <meta name="description" content="DevMind by SinghJi Tech is an AI coding agent for VS Code, Cursor and Windsurf. It reads your codebase, edits across files with inline diffs, runs your tests, and restores any checkpoint. Free plan available." />
+    <meta name="keywords" content="AI coding agent, VS Code AI extension, Cursor alternative, Copilot alternative, AI code assistant, autonomous coding agent, inline diff, code checkpoints, SinghJi Tech, DevMind" />
+    <meta name="author" content="SinghJi Tech" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://devmind.singhjitech.com/" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DevMind by SinghJi Tech" />
+    <meta property="og:title" content="DevMind: the AI coding agent that finishes the job" />
+    <meta property="og:description" content="Describe a feature or a bug. DevMind explores your codebase, edits every file it needs, runs your tests, and hands you diffs to keep or undo." />
+    <meta property="og:url" content="https://devmind.singhjitech.com/" />
+    <meta property="og:image" content="https://devmind.singhjitech.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DevMind by SinghJi Tech: the AI coding agent for VS Code, Cursor and Windsurf" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DevMind: the AI coding agent that finishes the job" />
+    <meta name="twitter:description" content="AI coding agent by SinghJi Tech for VS Code, Cursor and Windsurf. Multi-file edits, inline diffs, checkpoints, rules and memory." />
+    <meta name="twitter:image" content="https://devmind.singhjitech.com/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://singhjitech.com/#org",
+            "name": "SinghJi Tech",
+            "url": "https://singhjitech.com",
+            "email": "official@singhjitech.com",
+            "logo": "https://devmind.singhjitech.com/logo.png",
+            "founder": { "@type": "Person", "name": "Aakash Singh" },
+            "sameAs": ["https://github.com/TheAakashSingh"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://devmind.singhjitech.com/#app",
+            "name": "DevMind AI",
+            "alternateName": "DevMind AI Coding Agent",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows, macOS, Linux",
+            "url": "https://devmind.singhjitech.com/",
+            "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai",
+            "description": "AI coding agent for VS Code, Cursor and Windsurf that reads your codebase, edits across files with inline diffs, runs your tests, and restores any checkpoint.",
+            "screenshot": "https://devmind.singhjitech.com/shots/agent-panel.png",
+            "publisher": { "@id": "https://singhjitech.com/#org" },
+            "creator": { "@id": "https://singhjitech.com/#org" },
+            "offers": [
+              { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Solo", "price": "199", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Pro", "price": "449", "priceCurrency": "INR" },
+              { "@type": "Offer", "name": "Team", "price": "349", "priceCurrency": "INR" }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "Which editors does DevMind work in?", "acceptedAnswer": { "@type": "Answer", "text": "VS Code, Cursor, Windsurf and VSCodium. Install from the VS Code Marketplace or Open VSX." } },
+              { "@type": "Question", "name": "Does DevMind change my files without asking?", "acceptedAnswer": { "@type": "Answer", "text": "Every changed file stays pending until you keep it. Undo restores the exact original, any message can be rolled back with its checkpoint, and terminal commands need your approval." } },
+              { "@type": "Question", "name": "What counts as one request?", "acceptedAnswer": { "@type": "Answer", "text": "One thing you ask for. However many files the agent reads, edits or tests for that request, it counts once against your daily limit." } }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <style>
       html, body, #root { min-height: 100vh; }
-      body { margin: 0; background: #08080a; color: #f4f5fa; }
+      body { margin: 0; background: #171717; color: #f2f2f2; font-family: Geist, -apple-system, 'Segoe UI', sans-serif; }
+      .seo-fallback { max-width: 760px; margin: 0 auto; padding: 48px 24px; line-height: 1.6; }
+      .seo-fallback a { color: #8db6ff; }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app loads, and to crawlers that don't run JavaScript. -->
+      <main class="seo-fallback">
+        <h1>DevMind: the AI coding agent that finishes the job</h1>
+        <p>DevMind is an AI coding agent by <a href="https://singhjitech.com">SinghJi Tech</a> for VS Code, Cursor and Windsurf. Describe a feature or a bug and DevMind explores your codebase, edits every file it needs, runs your build and tests, and hands you clean diffs to keep or undo.</p>
+        <h2>Features</h2>
+        <ul>
+          <li>Agent mode: reads your project, edits many files in one request, and runs your checks.</li>
+          <li>Inline diffs in the editor with Keep, Undo and Diff for each file.</li>
+          <li>A checkpoint on every message, so you can restore files and chat to any point.</li>
+          <li>Project rules from .devmind/rules.md, AGENTS.md or .cursorrules, plus local memory.</li>
+          <li>Tab completions as you type, and one-click sign-in from your editor.</li>
+        </ul>
+        <h2>Pricing</h2>
+        <p>Free: 20 requests a day. Solo ₹199/month: 100 a day. Pro ₹449/month: 500 a day. Team ₹349/month: 2,000 a day.</p>
+        <p><a href="https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai">Install for VS Code</a> · <a href="https://open-vsx.org/extension/DevmindAi/devmind-ai">Install for Cursor and Windsurf</a> · <a href="/login">Sign in</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

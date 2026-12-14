@@ -1,143 +1,147 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Blocks, BookOpen, Bot, Brain, Download, Keyboard } from 'lucide-react';
 import api from '../hooks/useApi';
+import { VS_MARKETPLACE } from '../components/Layout';
 
 const LIMITS: Record<string, number> = { free: 20, solo: 100, pro: 500, team: 2000 };
-const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
+type Day = { day: string; total: number; agent: number; tab: number };
+type Activity = { recent: Array<{ id: number; action: string; status: string; created_at: string }>; byAction: Array<{ action: string; cnt: number }>; daily?: Day[] };
+const LABEL: Record<string, string> = { agent: 'Agent request', chat: 'Chat', complete: 'Tab completion', retrieve: 'Context search', explain: 'Explain', fix: 'Fix', refactor: 'Refactor', generate: 'Generate', 'generate-tests': 'Tests', scaffold: 'Scaffold' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-type Activity = { recent: Array<{ id: number; action: string; model: string | null; status: string; request_ms: number; created_at: string }>; byAction: Array<{ action: string; cnt: number }> };
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+function ago(s: string) {
+  const sec = Math.max(1, Math.round((Date.now() - new Date(s).getTime()) / 1000));
+  if (sec < 60) return `${sec}s ago`; if (sec < 3600) return `${Math.round(sec / 60)}m ago`;
+  if (sec < 86400) return `${Math.round(sec / 3600)}h ago`; return new Date(s).toLocaleDateString();
 }
 
-function ago(iso: string) {
-  const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
-  return new Date(iso).toLocaleDateString();
-}
+function Heatmap({ daily }: { daily: Day[] }) {
+  const [kind, setKind] = useState<'total' | 'tab' | 'agent'>('total');
+  const data = useMemo(() => {
+    const byDay = new Map(daily.map((d) => [d.day, d]));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const start = new Date(today); start.setDate(start.getDate() - 364 - start.getDay());
+    const cells: Array<{ day: string; n: number; date: Date }> = [];
+    for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      const key = iso(d); const row = byDay.get(key);
+      cells.push({ day: key, n: row ? row[kind] : 0, date: new Date(d) });
+    }
+    const max = Math.max(1, ...cells.map((c) => c.n));
+    const level = (n: number) => (n === 0 ? 0 : n <= max * 0.25 ? 1 : n <= max * 0.5 ? 2 : n <= max * 0.75 ? 3 : 4);
+    const weeks = Math.ceil(cells.length / 7);
+    const months: Array<{ col: number; label: string }> = [];
+    let last = -1;
+    for (let w = 0; w < weeks; w++) { const c = cells[w * 7]; if (c && c.date.getMonth() !== last) { last = c.date.getMonth(); months.push({ col: w, label: MONTHS[last] }); } }
+    const total = cells.reduce((s, c) => s + c.n, 0);
+    const monthTotals = new Map<string, number>();
+    cells.forEach((c) => { const k = c.date.toLocaleString(undefined, { month: 'long', year: 'numeric' }); monthTotals.set(k, (monthTotals.get(k) || 0) + c.n); });
+    const topMonth = [...monthTotals.entries()].sort((a, b) => b[1] - a[1])[0];
+    const topDay = [...cells].sort((a, b) => b.n - a.n)[0];
+    let longest = 0, run = 0;
+    for (const c of cells) { run = c.n > 0 ? run + 1 : 0; longest = Math.max(longest, run); }
+    let current = 0;
+    for (let i = cells.length - 1; i >= 0 && cells[i].n > 0; i--) current++;
+    return { cells: cells.map((c) => ({ ...c, l: level(c.n) })), weeks, months, total, topMonth, topDay, longest, current };
+  }, [daily, kind]);
 
-const ACTION_LABEL: Record<string, string> = { agent: 'Agent request', chat: 'Chat', complete: 'Autocomplete', retrieve: 'Context search', explain: 'Explain', fix: 'Fix', refactor: 'Refactor', generate: 'Generate', 'generate-tests': 'Tests', scaffold: 'Scaffold' };
+  return (
+    <div className="card">
+      <div className="hm-head">
+        <div><div className="k">AI requests in the last year</div><div className="v">{data.total.toLocaleString()}</div></div>
+        <div className="seg" role="group" aria-label="Filter activity">
+          {(['total', 'tab', 'agent'] as const).map((k) => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{k === 'total' ? 'All' : k === 'tab' ? 'Tab' : 'Agent'}</button>)}
+        </div>
+      </div>
+      <div className="hm">
+        <div className="hm-months">{Array.from({ length: data.weeks }, (_, w) => <span key={w}>{data.months.find((m) => m.col === w)?.label || ''}</span>)}</div>
+        <div className="hm-grid">{data.cells.map((c) => <i key={c.day} className={c.l ? `l${c.l}` : ''} title={`${c.n} on ${c.date.toDateString()}`} />)}</div>
+      </div>
+      <div className="hm-stats">
+        <div><div className="k">Most active month</div><div className="v">{data.topMonth && data.topMonth[1] > 0 ? data.topMonth[0].split(' ')[0] : '—'}</div></div>
+        <div><div className="k">Most active day</div><div className="v">{data.topDay && data.topDay.n > 0 ? data.topDay.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</div></div>
+        <div><div className="k">Longest streak</div><div className="v">{data.longest} day{data.longest === 1 ? '' : 's'}</div></div>
+        <div><div className="k">Current streak</div><div className="v">{data.current} day{data.current === 1 ? '' : 's'}</div></div>
+      </div>
+      <div className="hm-legend">Less <i style={{ background: '#2e2e2e' }} /><i style={{ background: '#1e3a6b' }} /><i style={{ background: '#22509a' }} /><i style={{ background: '#2f6fd6' }} /><i style={{ background: '#4b8cf7' }} /> More</div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const [me, setMe] = useState<any>(null);
-  const [quota, setQuota] = useState<{ used: number; remaining: number; plan: string } | null>(null);
-  const [act, setAct] = useState<Activity | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [quota, setQuota] = useState<{ used: number; plan: string } | null>(null);
+  const [act, setAct] = useState<Activity>({ recent: [], byAction: [], daily: [] });
+  const [lastPay, setLastPay] = useState<any>(null);
 
   useEffect(() => {
-    Promise.all([
-      api.get('/auth/me').then((r) => setMe(r.data)),
-      api.get('/auth/validate').then((r) => setQuota(r.data)),
-      api.get('/auth/activity').then((r) => setAct(r.data)).catch(() => setAct({ recent: [], byAction: [] })),
-    ]).finally(() => setLoading(false));
+    api.get('/auth/me').then((r) => setMe(r.data)).catch(() => undefined);
+    api.get('/auth/validate').then((r) => setQuota(r.data)).catch(() => undefined);
+    api.get('/auth/activity').then((r) => setAct({ daily: [], ...r.data })).catch(() => undefined);
+    api.get('/billing/history').then((r) => setLastPay((r.data || [])[0] || null)).catch(() => undefined);
   }, []);
-
-  if (loading) return <div className="up-empty">Loading your workspace…</div>;
 
   const plan = (quota?.plan || me?.plan || 'free').toLowerCase();
   const limit = LIMITS[plan] ?? LIMITS.free;
   const used = quota?.used ?? 0;
   const pct = Math.min(100, Math.round((used / limit) * 100));
   const first = (me?.name || '').split(' ')[0] || 'there';
-  const connected = (act?.recent?.length || 0) > 0;
-  const usedAgent = (act?.byAction || []).some((a) => a.action === 'agent');
-  const maxCnt = Math.max(1, ...(act?.byAction || []).map((a) => a.cnt));
-  const weekTotal = (act?.byAction || []).reduce((n, a) => n + a.cnt, 0);
+  const connected = act.recent.length > 0;
+  const renews = lastPay ? new Date(new Date(lastPay.created_at).getTime() + 30 * 86400000) : null;
+  const week = act.byAction.reduce((n, a) => n + a.cnt, 0);
 
   return (
     <>
-      <div className="up-head">
-        <div>
-          <h1>{greeting()}, {first}.</h1>
-          <p>Your agent, usage and setup in one place.</p>
+      <h1 className="ws-title">Welcome, {first}.</h1>
+
+      <div className="ws-grid g2">
+        <div className="card">
+          <div className="card-h">
+            <div className="t"><b>{plan.replace(/^./, (c: string) => c.toUpperCase())}</b>{renews && plan !== 'free' && <span>Renews {renews.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>}</div>
+            <Link to="/billing" className="pill-btn">{plan === 'free' ? 'Upgrade' : 'Manage'}</Link>
+          </div>
+          <div className="row-sb" style={{ marginTop: 14 }}><div className="big" style={{ margin: 0 }}>{pct}% <small>used</small></div><span className="meta">Resets on a rolling 24 hours</span></div>
+          <div className={`prog${pct >= 100 ? ' full' : pct >= 80 ? ' warn' : ''}`}><i style={{ width: `${pct}%` }} /></div>
+          <div className="legend"><i />{used} of {limit} requests today</div>
         </div>
-        <div className="up-actions">
-          <Link className="secondary-button" to="/api-key">Copy API key</Link>
-          {plan === 'free' && <Link className="primary-button" to="/billing">Upgrade</Link>}
+        <div className="card">
+          <div className="card-h">
+            <div className="t"><b>Editor</b><span>{connected ? 'Connected' : 'Not connected yet'}</span></div>
+            {connected ? <a className="pill-btn dark" href="vscode:extension/devmind.devmind-ai">Open VS Code</a> : <a className="pill-btn" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install</a>}
+          </div>
+          <div className="big">{week}<small> requests this week</small></div>
+          <div className="meta" style={{ marginTop: 10 }}>{connected ? `Last request ${ago(act.recent[0].created_at)}.` : 'Install DevMind, click Sign in in the sidebar, and you’re connected. No keys to copy.'}</div>
         </div>
       </div>
 
-      <div className="up-hero">
-        <div>
-          <span className="up-pill">{plan.toUpperCase()} plan</span>
-          <h2 style={{ marginTop: 12 }}>{connected ? 'Your agent is connected.' : 'Connect the extension to start.'}</h2>
-          <p>
-            {connected
-              ? 'Open the DevMind sidebar in Agent mode and describe what to build or fix. Every change comes back as a diff you keep or undo, with a checkpoint on each message.'
-              : 'Install DevMind in VS Code, Cursor or Windsurf, paste your API key, and ask the agent for your first change.'}
-          </p>
-          <div className="up-actions">
-            {connected
-              ? <a className="primary-button" href="vscode:extension/devmind.devmind-ai">Open in VS Code</a>
-              : <a className="primary-button" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install extension</a>}
-            <Link className="ghost-button" to="/ai-studio">Agent settings</Link>
-          </div>
-        </div>
-        <div className="up-ring" style={{ ['--p' as any]: pct }} aria-label={`${used} of ${limit} requests used today`}>
-          <div><b>{Math.max(0, limit - used)}</b><span>requests left today</span></div>
-        </div>
+      <div className="ws-grid g4">
+        <Link className="tile" to="/agent"><Bot className="ic" size={20} /><b>DevMind Agent</b><span>Multi-file edits, inline diffs and checkpoints.</span><ArrowUpRight className="arr" size={16} /></Link>
+        <Link className="tile" to="/editor"><Keyboard className="ic" size={20} /><b>Tab completions</b><span>Suggestions as you type, from your codebase.</span><ArrowUpRight className="arr" size={16} /></Link>
+        <Link className="tile" to="/agent"><Brain className="ic" size={20} /><b>Rules & memory</b><span>Teach DevMind how your team works.</span><ArrowUpRight className="arr" size={16} /></Link>
+        <a className="tile" href="/home#features"><BookOpen className="ic" size={20} /><b>Guides</b><span>What the agent can do and how to use it.</span><ArrowUpRight className="arr" size={16} /></a>
       </div>
 
-      <div className="up-grid c3" style={{ marginTop: 14 }}>
-        <div className="up-card up-stat"><div className="k">Used today</div><div className="v">{used}<small>/ {limit}</small></div><div className="f">Resets on a rolling 24 hours</div></div>
-        <div className="up-card up-stat"><div className="k">Last 7 days</div><div className="v">{weekTotal}</div><div className="f">Requests across all features</div></div>
-        <div className="up-card up-stat"><div className="k">Member since</div><div className="v" style={{ fontSize: 22 }}>{me?.created_at ? new Date(me.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—'}</div><div className="f">{me?.email}</div></div>
+      <div className="banner">
+        <div className="ic">{connected ? <Blocks size={18} /> : <Download size={18} />}</div>
+        <div className="sp">
+          <b>{connected ? 'Use DevMind in Cursor and Windsurf too' : 'Connect your editor in one click'}</b>
+          <span>{connected ? 'Install from Open VSX and sign in. Your plan and memory follow you.' : 'Install the extension, click Sign in, and your browser sends you straight back, connected.'}</span>
+        </div>
+        <Link className="pill-btn dark" to="/editor">{connected ? 'See editors' : 'Set up'}</Link>
       </div>
 
-      <div className="up-grid main" style={{ marginTop: 14 }}>
-        <div className="up-card">
-          <div className="up-card-h"><div><h2>Recent activity</h2><div className="sub">Requests from your extension</div></div></div>
-          {act?.recent?.length ? (
-            <div className="up-list">
-              {act.recent.slice(0, 10).map((r) => (
-                <div className="up-row" key={r.id}>
-                  <span className="t">{ACTION_LABEL[r.action] || r.action}</span>
-                  <span className={`up-pill ${r.status === 'error' ? 'err' : 'ok'}`}>{r.status === 'error' ? 'failed' : 'ok'}</span>
-                  <span className="m">{ago(r.created_at)}</span>
-                </div>
-              ))}
-            </div>
-          ) : <div className="up-empty">No requests yet. Your activity shows up here once the extension is connected.</div>}
-        </div>
+      <Heatmap daily={act.daily || []} />
 
-        <div className="up-grid" style={{ alignContent: 'start' }}>
-          <div className="up-card">
-            <div className="up-card-h"><div><h2>Get set up</h2><div className="sub">{[true, connected, usedAgent].filter(Boolean).length} of 3 done</div></div></div>
-            <div className="up-checks">
-              <div className="up-check done"><span className="ic">✓</span><div><b>Create your account</b><span>Your API key is ready.</span></div></div>
-              <div className={`up-check${connected ? ' done' : ''}`}><span className="ic">{connected ? '✓' : '2'}</span><div><b>Connect the extension</b><span>Run “DevMind: Set API Key” and paste your <Link className="up-link-inline" to="/api-key">key</Link>.</span></div></div>
-              <div className={`up-check${usedAgent ? ' done' : ''}`}><span className="ic">{usedAgent ? '✓' : '3'}</span><div><b>Run your first agent task</b><span>Switch the chat to Agent and ask for a change.</span></div></div>
-            </div>
+      <div className="card">
+        <div className="card-h"><div className="t"><b>Recent activity</b></div></div>
+        {act.recent.length ? (
+          <div className="list">
+            {act.recent.slice(0, 8).map((r) => (
+              <div className="li" key={r.id}><span>{LABEL[r.action] || r.action}</span><span className={`tag ${r.status === 'error' ? 'err' : 'ok'}`}>{r.status === 'error' ? 'Failed' : 'Done'}</span><span className="m">{ago(r.created_at)}</span></div>
+            ))}
           </div>
-
-          <div className="up-card">
-            <div className="up-card-h"><h2>Last 7 days by feature</h2></div>
-            {act?.byAction?.length ? (
-              <div className="up-bars">
-                {act.byAction.slice(0, 6).map((a) => (
-                  <div className="b" key={a.action}>
-                    <span>{ACTION_LABEL[a.action] || a.action}</span>
-                    <div className="up-bar"><i style={{ width: `${(a.cnt / maxCnt) * 100}%` }} /></div>
-                    <span>{a.cnt}</span>
-                  </div>
-                ))}
-              </div>
-            ) : <div className="up-empty">Nothing yet this week.</div>}
-          </div>
-
-          <div className="up-card">
-            <div className="up-card-h"><h2>New in 2.5</h2></div>
-            <div className="up-news">
-              <div><span className="up-dot" /><p><b>Checkpoints.</b> <span>Restore files and chat to before any message.</span></p></div>
-              <div><span className="up-dot" /><p><b>Inline diffs.</b> <span>Keep or undo changes right in the editor.</span></p></div>
-              <div><span className="up-dot" /><p><b>Rules and memory.</b> <span>.devmind/rules.md plus what the agent learns.</span></p></div>
-            </div>
-          </div>
-        </div>
+        ) : <div className="empty">Your requests appear here once you sign in from the extension.</div>}
       </div>
     </>
   );

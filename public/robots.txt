@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /connect
+Disallow: /settings
+Disallow: /billing
+Disallow: /admin
+
+Sitemap: https://devmind.singhjitech.com/sitemap.xml

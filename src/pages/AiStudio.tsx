@@ -44,45 +44,48 @@ export default function AiStudio() {
     }
   };
 
-  if (loading) return <div className="up-empty">Loading settings…</div>;
+  if (loading) return <div className="empty">Loading settings…</div>;
 
   return (
     <>
-      <div className="up-head">
-        <div>
-          <h1>Agent settings</h1>
-          <p>Defaults for every editor you sign in from.</p>
-        </div>
-        <div className="up-actions"><button className="primary-button" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button></div>
+      <div className="ws-title-row">
+        <h1 className="ws-title">Agent, rules & memory</h1>
+        <button className="pill-btn" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
       </div>
+      <p className="ws-lead">Defaults for every editor you sign in from.</p>
 
-      {msg && <div className={`up-note ${msg.ok ? 'ok' : 'err'}`} style={{ marginBottom: 14 }}>{msg.text}</div>}
+      {msg && <div className={`note ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
 
-      <div className="up-grid">
-        <div className="up-card up-field">
+      <div className="ws-grid">
+        <div className="card field">
           <label>Default focus</label>
           <span className="hint">How the agent approaches a request unless you pick another focus in the chat.</span>
-          <div className="up-intents" style={{ marginTop: 6 }}>
+          <div className="chips">
             {INTENTS.map((i) => (
               <button key={i.id} className={intent === i.id ? 'on' : ''} onClick={() => setIntent(i.id)}><b>{i.id}</b><span>{i.d}</span></button>
             ))}
           </div>
         </div>
 
-        <div className="up-card up-field">
+        <div className="card field">
+          <label>Project rules and local memory</label>
+          <span className="hint">In your repo, put conventions in <code>.devmind/rules.md</code> (also reads <code>AGENTS.md</code> and <code>.cursorrules</code>). Preferences you tell the agent are saved locally in your editor; open them with the <b>Memory</b> button in the chat.</span>
+        </div>
+
+        <div className="card field">
           <label htmlFor="pm">Account memory</label>
           <span className="hint">Notes the agent reads on every request from any project, such as your stack, style or team conventions. For one repo, use <code>.devmind/rules.md</code> instead.</span>
           <textarea id="pm" value={projectMemory} onChange={(e) => setProjectMemory(e.target.value)} placeholder={'- We use pnpm and TypeScript strict mode\n- API errors return { code, message }\n- Write tests with Vitest'} />
         </div>
 
-        <div className="up-grid c2">
-          <div className="up-card up-toggle">
-            <div className="up-field"><label>Verify after edits</label><span className="hint">Run your lint, test and build scripts after code actions.</span></div>
-            <button className={`up-switch${autoVerify ? ' on' : ''}`} role="switch" aria-checked={autoVerify} aria-label="Verify after edits" onClick={() => setAutoVerify((v) => !v)} />
+        <div className="ws-grid g2">
+          <div className="card row-sb" style={{ marginTop: 0 }}>
+            <div className="field"><label>Verify after edits</label><span className="hint">Run your lint, test and build scripts after code actions.</span></div>
+            <button className={`switch${autoVerify ? ' on' : ''}`} role="switch" aria-checked={autoVerify} aria-label="Verify after edits" onClick={() => setAutoVerify((v) => !v)} />
           </div>
-          <div className="up-card up-field">
+          <div className="card field">
             <label htmlFor="temp">Creativity: {temperature.toFixed(2)}</label>
-            <input id="temp" className="up-range" type="range" min={0} max={1} step={0.05} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} />
+            <input id="temp" className="up-range" style={{ accentColor: '#3b82f6' }} type="range" min={0} max={1} step={0.05} value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} />
             <span className="hint">Lower is more precise and repeatable. Most coding work is best between 0.1 and 0.3.</span>
           </div>
         </div>

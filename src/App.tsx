@@ -4,7 +4,9 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
-import ApiKey from './pages/ApiKey';
+import Editor from './pages/Editor';
+import Settings from './pages/Settings';
+import Connect from './pages/Connect';
 import Billing from './pages/Billing';
 import Admin from './pages/Admin';
 import AiStudio from './pages/AiStudio';
@@ -24,21 +26,28 @@ export default function App() {
     return (
       <Routes>
         <Route path="/"      element={<Landing />} />
+        <Route path="/home"  element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/connect" element={<Navigate to={`/login?next=${encodeURIComponent('/connect' + window.location.search)}`} replace />} />
         <Route path="*"      element={<Navigate to="/" replace />} />
       </Routes>
     );
   }
 
   if (window.location.pathname === '/home') return <Landing />;
+  if (window.location.pathname === '/connect') return <Connect />;
 
   return (
     <Layout>
       <Routes>
         <Route path="/"        element={<Dashboard />} />
-        <Route path="/api-key" element={<ApiKey />}    />
+        <Route path="/editor"   element={<Editor />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/agent"    element={<AiStudio />} />
+        <Route path="/api-key"  element={<Navigate to="/settings" replace />} />
+        <Route path="/login"    element={<Navigate to="/" replace />} />
         <Route path="/billing" element={<Billing />}   />
-        <Route path="/ai-studio" element={<AiStudio />} />
+        <Route path="/ai-studio" element={<Navigate to="/agent" replace />} />
         <Route path="/admin" element={<Admin />}>
           <Route index element={<Navigate to="/admin/overview" replace />} />
           <Route path="overview" element={<AdminOverview />} />
