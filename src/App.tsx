@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
+import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import ApiKey from './pages/ApiKey';
 import Billing from './pages/Billing';
@@ -22,11 +23,14 @@ export default function App() {
   if (!token) {
     return (
       <Routes>
+        <Route path="/"      element={<Landing />} />
         <Route path="/login" element={<Login />} />
-        <Route path="*"      element={<Navigate to="/login" replace />} />
+        <Route path="*"      element={<Navigate to="/" replace />} />
       </Routes>
     );
   }
+
+  if (window.location.pathname === '/home') return <Landing />;
 
   return (
     <Layout>

@@ -1,0 +1,133 @@
+/* DevMind theme: monochrome surfaces, white primary actions, and diff green/red as the only colors.
+   Loaded after styles.css so it restyles every existing page without touching their markup. */
+
+:root {
+  --bg: #08080a;
+  --bg-elev: #0f1013;
+  --bg-card: #0f1013;
+  --bg-card-hover: #15161a;
+  --line: #1f2126;
+  --line-strong: #2c2f36;
+  --text: #ededef;
+  --muted: #8b8d98;
+  --dim: #5d606b;
+  --accent: #ededef;
+  --accent-2: #9aa4ff;
+  --accent-3: #9aa4ff;
+  --add: #3fb950;
+  --del: #f85149;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --danger: #f85149;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--sans);
+}
+
+body { font-family: var(--sans); font-size: 14.5px; letter-spacing: -0.006em; background: var(--bg); }
+body::before { display: none; }
+code, pre, kbd, .keybox, .code-card { font-family: var(--mono); }
+::selection { background: rgba(154, 164, 255, 0.28); }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+h1, h2, h3 { letter-spacing: -0.025em; font-weight: 600; }
+
+/* ── Shell ─────────────────────────────────────────────── */
+.sidebar { background: var(--bg); border-right: 1px solid var(--line); }
+.sidebar-panel { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+.sidebar-header .logo {
+  background: var(--text); color: var(--bg); border-radius: 7px; box-shadow: none;
+  font-family: var(--mono); font-weight: 600;
+}
+.sidebar-header .brand-text span:last-child { font-family: var(--mono); color: var(--dim); }
+.sidebar-user-mini { background: transparent; border: 1px solid var(--line); border-radius: 9px; }
+.sidebar-user-mini:hover { background: var(--bg-card-hover); }
+.sidebar-user-mini .avatar { background: var(--line-strong); color: var(--text); box-shadow: none; }
+.nav-link { border-radius: 7px; color: var(--muted); font-weight: 500; }
+.nav-link:hover { background: var(--bg-card-hover); color: var(--text); }
+.nav-link.active { background: var(--bg-card-hover); color: var(--text); box-shadow: inset 2px 0 0 var(--text); }
+.nav-link.active svg { color: var(--text); }
+.sidebar-plan-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; }
+.page { background: var(--bg); }
+
+/* ── Buttons ───────────────────────────────────────────── */
+.primary-button, .secondary-button, .ghost-button, .danger-button {
+  border-radius: 8px; font-weight: 550; box-shadow: none; transform: none; transition: background .15s, border-color .15s, color .15s;
+}
+.primary-button { background: var(--text); color: #08080a; border: 1px solid var(--text); }
+.primary-button:hover:not(:disabled) { background: #ffffff; transform: none; box-shadow: none; }
+.secondary-button { background: var(--bg-card); border: 1px solid var(--line-strong); color: var(--text); }
+.secondary-button:hover:not(:disabled) { background: var(--bg-card-hover); }
+.ghost-button { background: transparent; border: 1px solid transparent; color: var(--muted); }
+.ghost-button:hover:not(:disabled) { color: var(--text); background: var(--bg-card-hover); }
+.danger-button { background: transparent; border: 1px solid rgba(248, 81, 73, .4); color: var(--del); }
+.danger-button:hover:not(:disabled) { background: rgba(248, 81, 73, .08); }
+
+/* ── Surfaces ──────────────────────────────────────────── */
+.panel, .metric-card, .status-card, .hero-card, .guide-card, .showcase-card, .pricing-card, .auth-card, .admin-user-card, .code-card, .admin-muted-box {
+  background: var(--bg-card); border: 1px solid var(--line); box-shadow: none; backdrop-filter: none;
+}
+.panel:hover, .metric-card:hover, .status-card:hover, .pricing-card:hover { transform: none; box-shadow: none; }
+.metric-card::before, .panel::before, .hero-card::before, .pricing-card::before, .status-card::before { display: none; }
+.metric-icon { background: var(--bg-card-hover); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+.metric-value { font-family: var(--mono); font-weight: 500; letter-spacing: -0.03em; }
+.progress { background: var(--line); }
+.progress > span, .progress > * { background: var(--text); }
+.eyebrow { text-transform: none; letter-spacing: 0; font-family: var(--mono); color: var(--muted); font-size: 12px; }
+.topbar { border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.topbar-copy h2 { font-size: 22px; }
+.topbar-copy p { color: var(--muted); }
+
+/* ── Badges ────────────────────────────────────────────── */
+.badge { border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; background: var(--bg-card-hover); color: var(--muted); border: 1px solid var(--line); }
+.badge.green { background: rgba(63, 185, 80, .1); color: var(--add); border-color: rgba(63, 185, 80, .25); }
+.badge.pink { background: rgba(248, 81, 73, .1); color: var(--del); border-color: rgba(248, 81, 73, .25); }
+.badge.blue, .badge.purple { background: rgba(154, 164, 255, .1); color: var(--accent-2); border-color: rgba(154, 164, 255, .22); }
+.badge.slate { background: var(--bg-card-hover); color: var(--muted); }
+
+/* ── Forms ─────────────────────────────────────────────── */
+.field input, .field select, .field textarea, input[type='text'], input[type='email'], input[type='search'], select, textarea {
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus, input:focus, select:focus, textarea:focus {
+  border-color: var(--muted); box-shadow: 0 0 0 3px rgba(154, 164, 255, .12); outline: none;
+}
+.pill-switch { background: var(--bg-card); border: 1px solid var(--line); }
+.pill-switch button.active, .pill-switch .active { background: var(--text); color: var(--bg); }
+
+/* ── Tables ────────────────────────────────────────────── */
+.table-wrap { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-card); }
+.table-wrap table { font-size: 13px; }
+.table-wrap th { font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.table-wrap td { border-bottom: 1px solid var(--line); }
+.table-wrap tr:hover td { background: var(--bg-card-hover); }
+
+/* ── Pricing ───────────────────────────────────────────── */
+.pricing-card.popular { border-color: var(--text); }
+.pricing-card .price-row strong { font-family: var(--mono); font-weight: 500; }
+
+/* ── Notices ───────────────────────────────────────────── */
+.notice { background: var(--bg-card); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.error-text { color: var(--del); }
+.success-text { color: var(--add); }
+.highlight-text { color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
+
+/* ── Auth ──────────────────────────────────────────────── */
+.auth-showcase { background: var(--bg-elev); border-right: 1px solid var(--line); }
+.auth-showcase::before, .auth-showcase::after { display: none; }
+
+/* ── Admin console ─────────────────────────────────────── */
+.admin-console-sidebar { background: var(--bg); border-right: 1px solid var(--line); box-shadow: none; }
+.admin-console-link { border-radius: 7px; }
+.admin-console-link.active, .admin-console-link:hover { background: var(--bg-card-hover); }
+.admin-console-link-icon { background: var(--bg-card-hover); border: 1px solid var(--line); color: var(--text); box-shadow: none; }
+.admin-console-toolbar { border-bottom: 1px solid var(--line); background: var(--bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+.sidebar-footer button.nav-link { background: transparent; border: 0; width: 100%; cursor: pointer; text-align: left; }
+.sidebar-footer button.nav-link:hover { background: var(--bg-card-hover); }

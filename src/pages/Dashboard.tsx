@@ -38,10 +38,10 @@ export default function Dashboard() {
 
   const setupSteps = useMemo(
     () => [
-      'Install DevMind from the VS Code marketplace.',
-      'Open VS Code and run "DevMind: Sign In" from the command palette.',
-      'Sign in with the same email you used here.',
-      'Start coding — autocomplete, chat, explain, fix.',
+      'Install DevMind from Open VSX (Cursor, Windsurf) or the VS Code Marketplace.',
+      'Copy your API key from Extension setup.',
+      'Run "DevMind: Set API Key" from the command palette and paste it.',
+      'Open the DevMind sidebar in Agent mode and describe what to build or fix.',
     ],
     [],
   );
@@ -78,11 +78,11 @@ export default function Dashboard() {
             {(info?.plan || 'free').toUpperCase()} plan
           </span>
           <h3>
-            Your AI pair programmer is ready.
+            Your coding agent is ready.
           </h3>
           <p>
-            DevMind is active across your VS Code editor. Use inline autocomplete, the sidebar chat,
-            or run commands to explain, fix and refactor code.
+            Open the DevMind sidebar in Agent mode and describe what to build or fix. It reads your project,
+            edits across files, runs your checks, and leaves every change for you to keep or undo.
           </p>
           <div className="split-actions" style={{ marginTop: 6 }}>
             <a className="primary-button" href="/api-key">

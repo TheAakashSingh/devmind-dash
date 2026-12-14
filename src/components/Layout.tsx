@@ -69,10 +69,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <aside className="sidebar">
         <div className="sidebar-panel">
           <div className="sidebar-header">
-            <div className="logo">D</div>
+            <div className="logo">dm</div>
             <div className="brand-text">
               <span>DevMind</span>
-              <span>v1.0</span>
+              <span>agent</span>
             </div>
           </div>
 
