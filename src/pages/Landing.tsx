@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import '../landing.css';
 
 const OPEN_VSX = 'https://open-vsx.org/extension/DevmindAi/devmind-ai';
-const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=DevmindAi.devmind-ai';
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
 
 const STEPS = [
   { t: 'Search "login"', d: '3 matches, 2 files' },

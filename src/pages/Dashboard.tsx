@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../hooks/useApi';
 
 const LIMITS: Record<string, number> = { free: 20, solo: 100, pro: 500, team: 2000 };
-const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=DevmindAi.devmind-ai';
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
 
 type Activity = { recent: Array<{ id: number; action: string; model: string | null; status: string; request_ms: number; created_at: string }>; byAction: Array<{ action: string; cnt: number }> };
 
@@ -72,7 +72,7 @@ export default function Dashboard() {
           </p>
           <div className="up-actions">
             {connected
-              ? <a className="primary-button" href="vscode:extension/DevmindAi.devmind-ai">Open in VS Code</a>
+              ? <a className="primary-button" href="vscode:extension/devmind.devmind-ai">Open in VS Code</a>
               : <a className="primary-button" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install extension</a>}
             <Link className="ghost-button" to="/ai-studio">Agent settings</Link>
           </div>

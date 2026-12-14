@@ -3,7 +3,7 @@ import { Check, Copy, Eye, EyeOff } from 'lucide-react';
 import api from '../hooks/useApi';
 
 const OPEN_VSX = 'https://open-vsx.org/extension/DevmindAi/devmind-ai';
-const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=DevmindAi.devmind-ai';
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
 
 export default function ApiKey() {
   const [visible, setVisible] = useState(false);
