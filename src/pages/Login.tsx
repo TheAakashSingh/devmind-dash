@@ -48,7 +48,7 @@ export default function Login() {
   return (
     <div className="au">
       <section className="au-form">
-        <Link to="/home" className="ws-brand"><span className="lg">dm</span><div><b>DevMind</b><span>by SinghJi Tech</span></div></Link>
+        <Link to="/home" className="ws-brand"><img className="lg-img" src="/logo.svg" alt="DevMind" /><div><b>DevMind</b><span>by SinghJi Tech</span></div></Link>
         <form className="au-box" onSubmit={(e) => { e.preventDefault(); void (step === 'email' ? requestOtp() : verifyOtp()); }}>
           {step === 'email' ? (
             <>

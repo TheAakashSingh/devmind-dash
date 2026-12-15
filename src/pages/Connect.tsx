@@ -12,7 +12,7 @@ const EDITOR_NAMES: Record<string, string> = { vscode: 'VS Code', 'vscode-inside
 export default function Connect() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const scheme = (params.get('scheme') || 'vscode').toLowerCase();
-  const ext = params.get('ext') || 'devmind.devmind-ai';
+  const ext = params.get('ext') || 'singhjitech.devmind';
   const state = params.get('state') || '';
   const valid = SCHEME_OK.test(scheme) && EXT_OK.test(ext) && /^[A-Za-z0-9_-]{8,128}$/.test(state);
   const editor = EDITOR_NAMES[scheme] || 'your editor';
@@ -35,7 +35,7 @@ export default function Connect() {
   return (
     <div className="center-page">
       <div className="connect-card">
-        <div className="connect-logos"><span className="lg">dm</span><div className="dots"><i /><i /><i /></div><span className="ed">⌘</span></div>
+        <div className="connect-logos"><img className="lg-img" src="/logo.svg" alt="DevMind" /><div className="dots"><i /><i /><i /></div><span className="ed">⌘</span></div>
         {error ? (
           <>
             <h1>Couldn’t connect</h1>

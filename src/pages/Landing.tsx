@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import '../landing.css';
 
-const OPEN_VSX = 'https://open-vsx.org/extension/DevmindAi/devmind-ai';
-const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
+const OPEN_VSX = 'https://open-vsx.org/extension/singhjitech/devmind';
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=singhjitech.devmind';
 const SINGHJI = 'https://singhjitech.com';
 
 const STEPS = [
@@ -150,9 +150,9 @@ const COMPARE: Array<[string, boolean, boolean]> = [
 
 const PLANS = [
   { id: 'free', name: 'Free', price: '₹0', usd: '$0', limit: '20 requests a day', note: 'Try the agent on a real project.' },
-  { id: 'solo', name: 'Solo', price: '₹199', usd: '$3.99', limit: '100 requests a day', note: 'For one developer shipping every day.' },
-  { id: 'pro', name: 'Pro', price: '₹449', usd: '$8.99', limit: '500 requests a day', note: 'Heavy agent use across large codebases.', featured: true },
-  { id: 'team', name: 'Team', price: '₹349', usd: '$6.99', limit: '2,000 requests a day', note: 'Shared team policies and an admin console.' },
+  { id: 'solo', name: 'Solo', price: '₹799', usd: '$9.99', limit: '100 requests a day', note: 'For one developer shipping every day.' },
+  { id: 'pro', name: 'Pro', price: '₹1,699', usd: '$19.99', limit: '500 requests a day', note: 'Heavy agent use across large codebases.', featured: true },
+  { id: 'team', name: 'Team', price: '₹1,399', usd: '$15.99', limit: '2,000 requests a day', note: 'Shared team policies and an admin console.' },
 ];
 
 const FAQ = [
@@ -169,7 +169,7 @@ export default function Landing() {
     <div className="lp">
       <div className="lp-glow" aria-hidden />
       <header className="lp-nav">
-        <Link to="/" className="lp-brand" aria-label="DevMind by SinghJi Tech"><span className="lp-logo">dm</span><span>DevMind<small>by SinghJi Tech</small></span></Link>
+        <Link to="/" className="lp-brand" aria-label="DevMind by SinghJi Tech"><img className="lp-logo" src="/logo.svg" alt="" width="28" height="28" /><span>DevMind<small>by SinghJi Tech</small></span></Link>
         <nav>
           <a href="#how">How it works</a>
           <a href="#features">Features</a>

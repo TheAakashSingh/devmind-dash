@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import api from '../hooks/useApi';
 
 const PLANS = [
-  { id: 'solo', name: 'Solo', inr: 199, usd: 3.99, desc: 'For one developer shipping every day.', features: ['100 requests a day', 'Agent mode with checkpoints', 'Inline diffs, rules and memory', 'Email support'] },
-  { id: 'pro', name: 'Pro', inr: 449, usd: 8.99, popular: true, desc: 'Heavy agent use across large codebases.', features: ['500 requests a day', 'Everything in Solo', 'Priority model routing', 'Priority support'] },
-  { id: 'team', name: 'Team', inr: 349, usd: 6.99, desc: 'Shared team policies and an admin console.', features: ['2,000 requests a day', 'Team policies for every member', 'Admin console', 'Centralised billing'] },
+  { id: 'solo', name: 'Solo', inr: 799, usd: 9.99, desc: 'For one developer shipping every day.', features: ['100 requests a day', 'Agent mode with checkpoints', 'Inline diffs, rules and memory', 'Email support'] },
+  { id: 'pro', name: 'Pro', inr: 1699, usd: 19.99, popular: true, desc: 'Heavy agent use across large codebases.', features: ['500 requests a day', 'Everything in Solo', 'Priority model routing', 'Priority support'] },
+  { id: 'team', name: 'Team', inr: 1399, usd: 15.99, desc: 'Shared team policies and an admin console.', features: ['2,000 requests a day', 'Team policies for every member', 'Admin console', 'Centralised billing'] },
 ];
 
 export default function Billing() {
@@ -78,7 +78,7 @@ export default function Billing() {
           return (
             <div key={p.id} className={`plan-card${p.popular ? ' pop' : ''}${cur ? ' cur' : ''}`}>
               <div className="ph"><b>{p.name}</b>{cur ? <span className="tag ok">Current</span> : p.popular ? <span className="tag blue">Most used</span> : null}</div>
-              <div className="pr">{currency === 'INR' ? `₹${p.inr}` : `$${p.usd.toFixed(2)}`}<span> /month</span></div>
+              <div className="pr">{currency === 'INR' ? `₹${p.inr.toLocaleString('en-IN')}` : `$${p.usd.toFixed(2)}`}<span> /month</span></div>
               <p className="meta" style={{ margin: 0 }}>{p.desc}</p>
               <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
               <button className={p.popular && !cur ? 'pill-btn' : 'pill-btn dark'} disabled={cur || Boolean(loading)} onClick={() => pay(p.id)}>

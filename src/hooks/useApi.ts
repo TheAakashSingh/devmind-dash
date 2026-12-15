@@ -4,7 +4,7 @@ const api = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL ||
     import.meta.env.VITE_API_URL ||
-    'https://api-devmind.singhjitech.com/v1',
+    'https://api.devmind.singhjitech.com/v1',
 });
 
 api.interceptors.request.use(cfg => {

@@ -7,7 +7,7 @@
 
 .lp-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .lp-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; font-size: 15px; }
-.lp-logo { width: 28px; height: 28px; border-radius: 8px; background: #ececec; color: #121212; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.lp-logo { width: 28px; height: 28px; border-radius: 8px; display: block; }
 .lp-nav nav { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
 .lp-nav nav a:hover { color: var(--text); }
 .lp-cta-sm { color: #121212 !important; background: #ececec; padding: 7px 15px; border-radius: 999px; font-weight: 550; }

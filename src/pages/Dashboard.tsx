@@ -108,7 +108,7 @@ export default function Dashboard() {
         <div className="card">
           <div className="card-h">
             <div className="t"><b>Editor</b><span>{connected ? 'Connected' : 'Not connected yet'}</span></div>
-            {connected ? <a className="pill-btn dark" href="vscode:extension/devmind.devmind-ai">Open VS Code</a> : <a className="pill-btn" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install</a>}
+            {connected ? <a className="pill-btn dark" href="vscode:extension/singhjitech.devmind">Open VS Code</a> : <a className="pill-btn" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install</a>}
           </div>
           <div className="big">{week}<small> requests this week</small></div>
           <div className="meta" style={{ marginTop: 10 }}>{connected ? `Last request ${ago(act.recent[0].created_at)}.` : 'Install DevMind, click Sign in in the sidebar, and you’re connected. No keys to copy.'}</div>

@@ -4,8 +4,8 @@ import { BarChart3, Blocks, BookOpen, Download, Home, Search, Settings, Shield, 
 import api from '../hooks/useApi';
 import '../panel.css';
 
-export const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=devmind.devmind-ai';
-export const OPEN_VSX = 'https://open-vsx.org/extension/DevmindAi/devmind-ai';
+export const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=singhjitech.devmind';
+export const OPEN_VSX = 'https://open-vsx.org/extension/singhjitech/devmind';
 
 type Me = { name?: string; email?: string; is_admin?: boolean; plan?: string };
 
@@ -47,7 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <div className="ws">
       <aside className="ws-side">
         <NavLink to="/" className="ws-brand" end>
-          <span className="lg">dm</span>
+          <img className="lg-img" src="/logo.svg" alt="DevMind" />
           <div><b>DevMind</b><span>by SinghJi Tech</span></div>
         </NavLink>
         <label className="ws-search">
