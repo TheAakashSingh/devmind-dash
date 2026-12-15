@@ -4,8 +4,8 @@ import { BarChart3, Blocks, BookOpen, Download, Home, Search, Settings, Shield, 
 import api from '../hooks/useApi';
 import '../panel.css';
 
-export const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=singhjitech.devmind';
-export const OPEN_VSX = 'https://open-vsx.org/extension/singhjitech/devmind';
+export const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=singhji-tech.devmind-agent';
+export const OPEN_VSX = 'https://open-vsx.org/extension/singhji-tech/devmind-agent';
 
 type Me = { name?: string; email?: string; is_admin?: boolean; plan?: string };
 

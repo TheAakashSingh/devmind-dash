@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import '../landing.css';
 
-const OPEN_VSX = 'https://open-vsx.org/extension/singhjitech/devmind';
-const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=singhjitech.devmind';
+const OPEN_VSX = 'https://open-vsx.org/extension/singhji-tech/devmind-agent';
+const VS_MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=singhji-tech.devmind-agent';
 const SINGHJI = 'https://singhjitech.com';
 
 const STEPS = [
