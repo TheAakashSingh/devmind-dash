@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import api from '../hooks/useApi';
 
 const PLANS = [
-  { id: 'solo', name: 'Solo', inr: 799, usd: 9.99, desc: 'For one developer shipping every day.', features: ['100 requests a day', 'Agent mode with checkpoints', 'Inline diffs, rules and memory', 'Email support'] },
-  { id: 'pro', name: 'Pro', inr: 1699, usd: 19.99, popular: true, desc: 'Heavy agent use across large codebases.', features: ['500 requests a day', 'Everything in Solo', 'Priority model routing', 'Priority support'] },
-  { id: 'team', name: 'Team', inr: 1399, usd: 15.99, desc: 'Shared team policies and an admin console.', features: ['2,000 requests a day', 'Team policies for every member', 'Admin console', 'Centralised billing'] },
+  { id: 'solo', name: 'Solo', inr: 799, usd: 9.99, desc: 'For one developer shipping every day.', features: ['100 requests a day', 'Agent mode with checkpoints', 'Client-to-code proposals', 'Hindi and Hinglish replies, voice input'] },
+  { id: 'pro', name: 'Pro', inr: 1699, usd: 19.99, popular: true, desc: 'Heavy agent use across large codebases.', features: ['500 requests a day', 'Everything in Solo', 'Twice the monthly AI allowance', 'Priority support'] },
+  { id: 'team', name: 'Team', inr: 1399, usd: 15.99, desc: 'Shared team policies and an admin console.', features: ['Price per seat', 'Shared rules and policies for every member', 'Admin console', 'Centralised billing'] },
 ];
 
 export default function Billing() {
@@ -14,11 +14,13 @@ export default function Billing() {
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [refresh, setRefresh] = useState(0);
+  const [quota, setQuota] = useState<any>(null);
 
   useEffect(() => {
-    Promise.all([api.get('/billing/history'), api.get('/auth/me')]).then(([h, u]) => {
+    Promise.all([api.get('/billing/history'), api.get('/auth/validate')]).then(([h, u]) => {
       setHistory(h.data || []);
       setCurrentPlan(u.data?.plan || 'free');
+      setQuota(u.data);
     }).catch(() => undefined);
   }, [refresh]);
 
@@ -27,11 +29,11 @@ export default function Billing() {
     setNote(null);
     try {
       const res = await api.post('/billing/create-order', { plan: planId, currency });
-      const { orderId, amount } = res.data as { orderId: string; amount: number };
+      const { orderId, amount, keyId } = res.data as { orderId: string; amount: number; keyId?: string };
       const Razorpay = (window as any).Razorpay;
       if (!Razorpay) throw new Error('Checkout did not load. Disable ad blockers for this page and try again.');
       const rzp = new Razorpay({
-        key: (import.meta as any).env?.VITE_RAZORPAY_KEY,
+        key: keyId || (import.meta as any).env?.VITE_RAZORPAY_KEY,
         amount,
         currency,
         name: 'SinghJi Tech · DevMind',
@@ -43,7 +45,7 @@ export default function Billing() {
           try {
             const v = await api.post('/billing/verify', { razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature });
             setCurrentPlan(v.data?.plan || planId);
-            setNote({ ok: true, text: `You're on ${String(v.data?.plan || planId).toUpperCase()}. Your new daily limit applies right away.` });
+            setNote({ ok: true, text: `You're on ${String(v.data?.plan || planId).toUpperCase()}. It runs for 30 days, and paying again adds another 30.` });
             setRefresh((n) => n + 1);
           } catch (e: any) {
             setNote({ ok: false, text: `Payment received but activation failed: ${e?.response?.data?.error || 'unknown error'}. Contact support@singhjitech.com with payment ID ${r.razorpay_payment_id}.` });
@@ -68,7 +70,17 @@ export default function Billing() {
           <button className={currency === 'USD' ? 'on' : ''} onClick={() => setCurrency('USD')}>$ USD</button>
         </div>
       </div>
-      <p className="ws-lead">You're on <b>{currentPlan.toUpperCase()}</b>. Upgrades apply instantly.</p>
+      <p className="ws-lead">
+        You're on <b>{currentPlan.toUpperCase()}</b>
+        {quota?.planExpiresAt && currentPlan !== 'free' ? <> until <b>{new Date(quota.planExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</b></> : null}. Upgrades apply instantly.
+      </p>
+      {quota && (
+        <div className="ws-grid g3" style={{ marginBottom: 20 }}>
+          <div className="card"><div className="meta">Requests today</div><b style={{ fontSize: 22 }}>{quota.used} of {quota.limit}</b></div>
+          <div className="card"><div className="meta">AI allowance used this month</div><b style={{ fontSize: 22 }}>{quota.aiBudgetUsedPct}%</b></div>
+          <div className="card"><div className="meta">Status</div><b style={{ fontSize: 22 }}>{quota.limitReason === 'monthly' ? 'Monthly allowance used' : quota.limitReason === 'daily' ? 'Daily limit reached' : 'Active'}</b></div>
+        </div>
+      )}
 
       {note && <div className={`note ${note.ok ? 'ok' : 'err'}`}>{note.text}</div>}
 
@@ -107,6 +119,7 @@ export default function Billing() {
           </table>
         ) : <div className="empty">No payments yet. You're on the free plan.</div>}
       </div>
+      <p className="meta">Each plan includes a fair-use monthly AI allowance, so heavy automated use can't run up cost. Normal daily coding stays well inside it. Plans are paid monthly; nothing renews automatically.</p>
     </>
   );
 }

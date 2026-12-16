@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BarChart3, Blocks, BookOpen, Download, Home, Search, Settings, Shield, SlidersHorizontal } from 'lucide-react';
+import { BarChart3, Blocks, BookOpen, Download, Home, Mic, Search, Settings, Shield, SlidersHorizontal } from 'lucide-react';
 import api from '../hooks/useApi';
 import '../panel.css';
 
@@ -25,6 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       { title: 'Products', items: [
         { to: '/editor', label: 'DevMind for editors', icon: <Blocks size={17} /> },
         { to: '/agent', label: 'Agent, rules & memory', icon: <SlidersHorizontal size={17} /> },
+        { to: '/voice', label: 'Voice input', icon: <Mic size={17} /> },
       ] },
       { title: 'Management', items: [
         { to: '/billing', label: 'Usage & billing', icon: <BarChart3 size={17} /> },

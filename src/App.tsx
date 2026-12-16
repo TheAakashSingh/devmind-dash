@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Editor from './pages/Editor';
 import Settings from './pages/Settings';
 import Connect from './pages/Connect';
+import Voice from './pages/Voice';
 import Billing from './pages/Billing';
 import Admin from './pages/Admin';
 import AiStudio from './pages/AiStudio';
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/api-key"  element={<Navigate to="/settings" replace />} />
         <Route path="/login"    element={<Navigate to="/" replace />} />
         <Route path="/billing" element={<Billing />}   />
+        <Route path="/voice" element={<Voice />} />
         <Route path="/ai-studio" element={<Navigate to="/agent" replace />} />
         <Route path="/admin" element={<Admin />}>
           <Route index element={<Navigate to="/admin/overview" replace />} />

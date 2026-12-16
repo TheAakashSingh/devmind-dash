@@ -145,6 +145,8 @@ const COMPARE: Array<[string, boolean, boolean]> = [
   ['Inline diffs with Keep and Undo per file', true, false],
   ['Checkpoint on every message', true, false],
   ['Project rules and memory', true, false],
+  ['Client brief to priced proposal and task list', true, false],
+  ['Replies in Hindi or Hinglish, takes voice input', true, false],
   ['Answers questions about code', true, true],
 ];
 
@@ -160,6 +162,8 @@ const FAQ = [
   { q: 'Does it change my files without asking?', a: 'It writes changes so your build and tests can run, but every changed file stays pending until you keep it. Undo restores the exact original, and any message can be rolled back with its checkpoint. Terminal commands need your approval unless you turn that off.' },
   { q: 'What counts as one request?', a: 'One thing you ask for. However many files the agent reads, edits or tests for that request, it counts once against your daily limit.' },
   { q: 'Where are my rules and memories kept?', a: 'Rules live in your repo (.devmind/rules.md, AGENTS.md or .cursorrules). Memories are stored locally in your editor and are sent only as context on your own requests.' },
+  { q: 'Is there any other limit?', a: 'Each paid plan includes a fair-use monthly AI allowance alongside the daily request count. Normal daily coding stays well inside it; it only stops runaway automated use. Your usage page shows how much is left.' },
+  { q: 'Can I write to it in Hindi?', a: 'Yes. Set the reply language to Hindi or Hinglish in settings, or speak your task on the Voice input page. Code, file names and commands stay in English.' },
   { q: 'Is my code stored on your servers?', a: 'No. Code is sent to the model only to answer the request you made, and the agent runs inside your editor.' },
 ];
 
@@ -225,6 +229,32 @@ export default function Landing() {
               <div className="add">{'  return items.reduce((s, i) => s + i.price * i.qty, 0);'}</div>
               <div>{'}'}</div>
             </pre>
+          </div>
+        </div>
+
+        <div className="feat">
+          <div className="feat-copy">
+            <h2>From client brief to shipped code.</h2>
+            <p>Drop in a client's requirement as PDF, Word or an email. DevMind writes a scoped plan with hour ranges, a priced proposal in Word, and a task list it can build one task at a time. Change requests get re-estimated, and a weekly client update writes itself from your commits.</p>
+          </div>
+          <div className="feat-vis">
+            <div className="file-h">.devmind/tasks.md</div>
+            <pre className="mini-code plain">{'- [x] T1 Booking form (Frontend, 6–10 h)\n- [x] T2 Slots API (Backend, 8–12 h)\n- [ ] T3 SMS reminders (Backend, 4–8 h)\n- [ ] T4 Admin report (Full stack, 6–10 h)'}</pre>
+            <div className="file-h">Proposal</div>
+            <div className="mem"><span>estimate</span>213–400 h · ₹1,06,500 – ₹2,00,000</div>
+          </div>
+        </div>
+
+        <div className="feat rev">
+          <div className="feat-copy">
+            <h2>Talk to it in Hindi or Hinglish.</h2>
+            <p>Ask in the language you think in. Set replies to Hindi or Hinglish, or speak your task out loud and send the text to your editor. Code, file names and commands always stay in English.</p>
+          </div>
+          <div className="feat-vis">
+            <div className="file-h">You</div>
+            <div className="mem"><span>voice</span>login page pe OTP ka resend button add karo</div>
+            <div className="file-h">DevMind</div>
+            <div className="mem"><span>reply</span>Resend button add kar diya, 30 second ka timer ke saath.</div>
           </div>
         </div>
 
