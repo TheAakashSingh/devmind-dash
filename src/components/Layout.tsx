@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BarChart3, Blocks, BookOpen, Download, Home, Mic, Search, Settings, Shield, SlidersHorizontal } from 'lucide-react';
+import { BarChart3, Blocks, BookOpen, Download, Home, Menu, Mic, Search, Settings, Shield, SlidersHorizontal } from 'lucide-react';
 import api from '../hooks/useApi';
 import '../panel.css';
 
@@ -16,6 +16,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [me, setMe] = useState<Me | null>(null);
   const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const [ann, setAnn] = useState<{ text: string; level: string } | null>(null);
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    api.get('/public/status').then((r) => {
+      const t = String(r.data?.announcement || '');
+      if (t && localStorage.getItem('devmind_ann_closed') !== t) setAnn({ text: t, level: r.data.level || 'info' });
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => { api.get('/auth/me').then((r) => setMe(r.data)).catch(() => setMe(null)); }, []);
 
@@ -45,7 +54,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const initial = (me?.name || me?.email || 'D').trim()[0]?.toUpperCase() || 'D';
 
   return (
-    <div className="ws">
+    <div className={`ws${open ? ' nav-open' : ''}`}>
+      <div className="ws-scrim" onClick={() => setOpen(false)} />
       <aside className="ws-side">
         <NavLink to="/" className="ws-brand" end>
           <img className="lg-img" src="/logo.svg" alt="DevMind" />
@@ -73,7 +83,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </NavLink>
         </div>
       </aside>
-      <main className="ws-main"><div className="ws-wrap">{children}</div></main>
+      <div style={{ minWidth: 0 }}>
+        <div className="ws-mtop"><button onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={18} /></button><span className="b"><img src="/logo.svg" alt="" />DevMind</span></div>
+        <main className="ws-main"><div className="ws-wrap">
+          {ann && <div className={`ws-ann ${ann.level}`} role="status"><span>{ann.text}</span><button aria-label="Dismiss" onClick={() => { localStorage.setItem('devmind_ann_closed', ann.text); setAnn(null); }}>×</button></div>}
+          {children}
+        </div></main>
+      </div>
     </div>
   );
 }

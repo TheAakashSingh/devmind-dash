@@ -138,6 +138,18 @@ const LOOP = [
   { k: 'Hand over', d: 'Every change waits for you as a diff: keep it, undo it, or restore a checkpoint.' },
 ];
 
+const NEW = [
+  { t: 'Tests in a live browser', d: 'Opens your app in a tab inside VS Code, clicks through it, reads console errors and fixes what breaks.' },
+  { t: 'Thinks, then plans', d: 'Reasons before each step and keeps a live plan you can watch tick off.' },
+  { t: 'Paste a screenshot', d: 'Drop in a design or a bug screenshot and it works from what it sees.' },
+  { t: 'Voice in VS Code', d: 'Press the mic and speak your task in English, Hindi or Hinglish.' },
+  { t: 'MCP tools', d: 'Connect GitHub, Postgres, Jira and more. Same config files as Cursor.' },
+  { t: 'You decide what runs', d: 'Ask every time, allow tests and builds, or always allow. Per command and per tool.' },
+  { t: 'Deep mode', d: "One tap switches hard problems to DeepSeek's bigger model." },
+  { t: 'Finds the right code fast', d: 'A local index of your project points the agent at the right files in milliseconds.' },
+  { t: 'Sharper autocomplete', d: '60% more suggestions exactly right in our tests, and they no longer use your daily requests.' },
+];
+
 const COMPARE: Array<[string, boolean, boolean]> = [
   ['Reads your whole project on its own', true, false],
   ['Edits many files in one request', true, false],
@@ -146,6 +158,9 @@ const COMPARE: Array<[string, boolean, boolean]> = [
   ['Checkpoint on every message', true, false],
   ['Project rules and memory', true, false],
   ['Client brief to priced proposal and task list', true, false],
+  ['Opens your app in a browser and fixes what breaks', true, false],
+  ['Connects to MCP tools like GitHub and databases', true, false],
+  ['Reads pasted screenshots and designs', true, true],
   ['Replies in Hindi or Hinglish, takes voice input', true, false],
   ['Answers questions about code', true, true],
 ];
@@ -154,7 +169,7 @@ const PLANS = [
   { id: 'free', name: 'Free', price: '₹0', usd: '$0', limit: '20 requests a day', note: 'Try the agent on a real project.' },
   { id: 'solo', name: 'Solo', price: '₹799', usd: '$9.99', limit: '100 requests a day', note: 'For one developer shipping every day.' },
   { id: 'pro', name: 'Pro', price: '₹1,699', usd: '$19.99', limit: '500 requests a day', note: 'Heavy agent use across large codebases.', featured: true },
-  { id: 'team', name: 'Team', price: '₹1,399', usd: '$15.99', limit: '2,000 requests a day', note: 'Shared team policies and an admin console.' },
+  { id: 'team', name: 'Team', price: '₹1,399', usd: '$15.99', limit: '2,000 requests a day', note: 'For teams, priced per seat.' },
 ];
 
 const FAQ = [
@@ -164,6 +179,8 @@ const FAQ = [
   { q: 'Where are my rules and memories kept?', a: 'Rules live in your repo (.devmind/rules.md, AGENTS.md or .cursorrules). Memories are stored locally in your editor and are sent only as context on your own requests.' },
   { q: 'Is there any other limit?', a: 'Each paid plan includes a fair-use monthly AI allowance alongside the daily request count. Normal daily coding stays well inside it; it only stops runaway automated use. Your usage page shows how much is left.' },
   { q: 'Can I write to it in Hindi?', a: 'Yes. Set the reply language to Hindi or Hinglish in settings, or speak your task on the Voice input page. Code, file names and commands stay in English.' },
+  { q: 'Can it test my web app?', a: 'Yes. The agent opens your app in a live browser tab inside VS Code (using Chrome, Edge or Chromium already on your computer), clicks through it, reads console errors and failed requests, and fixes what it finds. It asks before opening a site unless you allow it.' },
+  { q: 'Does it work with MCP servers?', a: 'Yes. Add servers in .devmind/mcp.json, or DevMind picks up the ones in .cursor/mcp.json and .vscode/mcp.json. Servers that come with a project start only after you approve them.' },
   { q: 'Is my code stored on your servers?', a: 'No. Code is sent to the model only to answer the request you made, and the agent runs inside your editor.' },
 ];
 
@@ -184,7 +201,7 @@ export default function Landing() {
       </header>
 
       <section className="lp-hero">
-        <div className="lp-chip"><span className="dot" />SinghJi Tech presents DevMind 2.6: one-click sign-in from your editor</div>
+        <div className="lp-chip"><span className="dot" /><a href="#new">New in DevMind 1.5: browser testing, MCP tools and Deep mode</a></div>
         <h1>The coding agent that finishes the job.</h1>
         <p className="lp-sub">
           Describe a feature or a bug. DevMind explores your codebase, edits every file it needs, runs your tests,
@@ -193,9 +210,17 @@ export default function Landing() {
         <div className="lp-actions">
           <a className="primary-button btn-lg" href={VS_MARKETPLACE} target="_blank" rel="noreferrer">Install for VS Code</a>
           <a className="secondary-button btn-lg" href={OPEN_VSX} target="_blank" rel="noreferrer">Cursor and Windsurf</a>
-          <Link className="ghost-button btn-lg" to="/login">Get your API key</Link>
+          <a className="ghost-button btn-lg" href="#new">See what's new</a>
         </div>
         <IdeDemo />
+      </section>
+
+      <section className="lp-sec" id="new">
+        <h2>New in DevMind 1.5.</h2>
+        <p className="lp-lead">The biggest update since launch. Update the extension and it's all there, on every plan.</p>
+        <div className="new-grid">
+          {NEW.map((f) => <div className="new-item" key={f.t}><h3>{f.t}</h3><p>{f.d}</p></div>)}
+        </div>
       </section>
 
       <section className="lp-sec" id="how">
