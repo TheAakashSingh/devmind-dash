@@ -16,6 +16,12 @@ export default function Billing() {
   const [refresh, setRefresh] = useState(0);
   const [quota, setQuota] = useState<any>(null);
 
+  const [autoPlan] = useState(() => {
+    const p = new URLSearchParams(window.location.search).get('plan');
+    return p && ['solo', 'pro', 'team'].includes(p) ? p : null;
+  });
+  const [autoStarted, setAutoStarted] = useState(false);
+
   useEffect(() => {
     Promise.all([api.get('/billing/history'), api.get('/auth/validate')]).then(([h, u]) => {
       setHistory(h.data || []);
@@ -23,6 +29,16 @@ export default function Billing() {
       setQuota(u.data);
     }).catch(() => undefined);
   }, [refresh]);
+
+  // Opened from the editor's Upgrade button: start checkout for that plan straight away.
+  useEffect(() => {
+    if (!autoPlan || autoStarted || !quota) return;
+    setAutoStarted(true);
+    window.history.replaceState(null, '', '/billing');
+    if (currentPlan === autoPlan && quota.planExpiresAt) { setNote({ ok: true, text: `You're already on ${autoPlan[0].toUpperCase() + autoPlan.slice(1)}. Paying again adds 30 days.` }); return; }
+    void pay(autoPlan);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPlan, autoStarted, quota, currentPlan]);
 
   const pay = async (planId: string) => {
     setLoading(planId);
@@ -45,7 +61,7 @@ export default function Billing() {
           try {
             const v = await api.post('/billing/verify', { razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature });
             setCurrentPlan(v.data?.plan || planId);
-            setNote({ ok: true, text: `You're on ${String(v.data?.plan || planId).toUpperCase()}. It runs for 30 days, and paying again adds another 30.` });
+            setNote({ ok: true, text: `You're on ${String(v.data?.plan || planId).toUpperCase()}. It runs for 30 days, and paying again adds another 30. If you came from your editor, go back to it: your new plan is already there.` });
             setRefresh((n) => n + 1);
           } catch (e: any) {
             setNote({ ok: false, text: `Payment received but activation failed: ${e?.response?.data?.error || 'unknown error'}. Contact support@singhjitech.com with payment ID ${r.razorpay_payment_id}.` });

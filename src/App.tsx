@@ -30,6 +30,8 @@ export default function App() {
         <Route path="/home"  element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/connect" element={<Navigate to={`/login?next=${encodeURIComponent('/connect' + window.location.search)}`} replace />} />
+        <Route path="/billing" element={<Navigate to={`/login?next=${encodeURIComponent('/billing' + window.location.search)}`} replace />} />
+        <Route path="/voice" element={<Navigate to={`/login?next=${encodeURIComponent('/voice')}`} replace />} />
         <Route path="*"      element={<Navigate to="/" replace />} />
       </Routes>
     );
